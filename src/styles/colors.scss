@@ -72,7 +72,7 @@ $neutral-900: #212121;
   --text-sidebar-icon: #757575; /* ← was missing */
   --text-appbar: #262210;
   --text-appbar-icon: #616161;
-  --text-table-header: #f37925; /* ← match palette-primary so table header looks right by default */
+  --text-table-header: var(--palette-primary, #f37925); /* follows the selected palette */
   --text-table-body: #433b20;
   --text-table-action: #757575;
   --text-card-title: #262210;
@@ -116,7 +116,7 @@ $neutral-900: #212121;
   --text-sidebar-icon: #a8a49d; /* ← was missing */
   --text-appbar: #d4d0cb;
   --text-appbar-icon: #a8a49d;
-  --text-table-header: #f37925; /* ← keep primary orange in dark too */
+  --text-table-header: color-mix(in srgb, var(--palette-primary, #f37925) 65%, white); /* lighter palette color, readable on dark */
   --text-table-body: #d4d0cb; /* ← was #a8a49d — too dim for body text in dark */
   --text-table-action: #a8a49d;
   --text-card-title: #d4d0cb;

@@ -1,11 +1,12 @@
 import { useState, useRef, useEffect, useCallback } from "react";
-import Dialog from "@mui/material/Dialog";
-import DialogContent from "@mui/material/DialogContent";
-import IconButton from "@mui/material/IconButton";
-import CloseIcon from "@mui/icons-material/Close";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import AddIcon from "@mui/icons-material/Add";
+import CheckIcon from "@mui/icons-material/Check";
+import AppModal from "../../reusable-components/app-modal/AppModal";
 import TextFormatIcon from "@mui/icons-material/TextFormat";
 import RestartAltIcon from "@mui/icons-material/RestartAlt";
 import "./TextColorPickerDialog.scss";
+import { hsvToRgb, rgbToHsv, hexToRgb, rgbToHex } from "../../utils/colorUtils";
 
 const TEXT_COLOR_VARS = [
   {
@@ -19,20 +20,6 @@ const TEXT_COLOR_VARS = [
     id: "sidebar-icon",
     label: "Sidebar Icons",
     cssVar: "--text-sidebar-icon",
-    defaultLight: "#4A3728",
-    defaultDark: "#a8a49d",
-  },
-  {
-    id: "sidebar-active",
-    label: "Sidebar Active Text",
-    cssVar: "--text-sidebar-active",
-    defaultLight: "#ffffff",
-    defaultDark: "#ffffff",
-  },
-  {
-    id: "sidebar-sub",
-    label: "Sidebar Sub Text",
-    cssVar: "--text-sidebar-sub",
     defaultLight: "#4A3728",
     defaultDark: "#a8a49d",
   },
@@ -68,8 +55,9 @@ const TEXT_COLOR_VARS = [
     id: "table-header",
     label: "Table Header Text",
     cssVar: "--text-table-header",
-    defaultLight: "#f37925",
-    defaultDark: "#f37925",
+    // Follows the selected palette (see colors.scss)
+    defaultLight: "palette",
+    defaultDark: "palette-light",
   },
   {
     id: "table-body",
@@ -100,90 +88,6 @@ const TEXT_COLOR_VARS = [
     defaultDark: "#a8a49d",
   },
   {
-    id: "card-title",
-    label: "Card Title Text",
-    cssVar: "--text-card-title",
-    defaultLight: "#262210",
-    defaultDark: "#d4d0cb",
-  },
-  {
-    id: "card-label",
-    label: "Card Label / Sub Text",
-    cssVar: "--text-card-label",
-    defaultLight: "#4A3728",
-    defaultDark: "#a0a0b8",
-  },
-  {
-    id: "btn-primary-text",
-    label: "Button Primary Text",
-    cssVar: "--text-btn-primary",
-    defaultLight: "#ffffff",
-    defaultDark: "#ffffff",
-  },
-  {
-    id: "btn-secondary-text",
-    label: "Button Secondary Text",
-    cssVar: "--text-btn-secondary",
-    defaultLight: "#433b20",
-    defaultDark: "#d4d0cb",
-  },
-  {
-    id: "input-text",
-    label: "Input / Form Text",
-    cssVar: "--text-input",
-    defaultLight: "#262210",
-    defaultDark: "#d4d0cb",
-  },
-  {
-    id: "input-placeholder",
-    label: "Input Placeholder",
-    cssVar: "--text-placeholder",
-    defaultLight: "#4A3728",
-    defaultDark: "#a0a0b8",
-  },
-  {
-    id: "input-label",
-    label: "Input Label",
-    cssVar: "--text-input-label",
-    defaultLight: "#433b20",
-    defaultDark: "#a8a49d",
-  },
-  {
-    id: "dialog-title",
-    label: "Dialog Title Text",
-    cssVar: "--text-dialog-title",
-    defaultLight: "#262210",
-    defaultDark: "#d4d0cb",
-  },
-  {
-    id: "dialog-body",
-    label: "Dialog Body Text",
-    cssVar: "--text-dialog-body",
-    defaultLight: "#433b20",
-    defaultDark: "#a8a49d",
-  },
-  {
-    id: "badge-text",
-    label: "Badge / Chip Text",
-    cssVar: "--text-badge",
-    defaultLight: "#ffffff",
-    defaultDark: "#ffffff",
-  },
-  {
-    id: "link-text",
-    label: "Link Text",
-    cssVar: "--text-link",
-    defaultLight: "#2563eb",
-    defaultDark: "#60a5fa",
-  },
-  {
-    id: "muted-text",
-    label: "Muted / Helper Text",
-    cssVar: "--text-muted-custom",
-    defaultLight: "#4A3728",
-    defaultDark: "#a0a0b8",
-  },
-  {
     id: "login-tagline",
     label: "Login Tagline",
     cssVar: "--text-login-tagline",
@@ -199,7 +103,7 @@ const TEXT_COLOR_VARS = [
   },
   {
     id: "login-brand-sub",
-    label: "Login Brand Sub (Depot)",
+    label: "Login Brand Subtitle",
     cssVar: "--text-login-brand-sub",
     defaultLight: "#f37925",
     defaultDark: "#f37925",
@@ -249,21 +153,24 @@ const TEXT_COLOR_VARS = [
 ];
 
 const GROUPS = [
+  { label: "Sidebar", ids: ["sidebar-text", "sidebar-icon"] },
   {
-    label: "Sidebar",
-    ids: ["sidebar-text", "sidebar-icon", "sidebar-active", "sidebar-sub"],
+    label: "App Bar & Breadcrumbs",
+    ids: ["appbar-text", "appbar-icon", "breadcrumb-text", "breadcrumb-active"],
   },
-  { label: "App Bar", ids: ["appbar-text", "appbar-icon"] },
-  { label: "Breadcrumbs", ids: ["breadcrumb-text", "breadcrumb-active"] },
-  { label: "Table", ids: ["table-header", "table-body", "table-action"] },
-  { label: "Pagination", ids: ["pagination-text", "pagination-muted"] },
-  { label: "Cards", ids: ["card-title", "card-label"] },
-  { label: "Buttons", ids: ["btn-primary-text", "btn-secondary-text"] },
-  { label: "Inputs", ids: ["input-text", "input-placeholder", "input-label"] },
-  { label: "Dialogs", ids: ["dialog-title", "dialog-body"] },
-  { label: "Others", ids: ["badge-text", "link-text", "muted-text"] },
+  {
+    label: "Table & Pagination",
+    ids: [
+      "table-header",
+      "table-body",
+      "table-action",
+      "pagination-text",
+      "pagination-muted",
+    ],
+  },
   {
     label: "Login Page",
+    note: "Shows on the login screen only.",
     ids: [
       "login-tagline",
       "login-brand-primary",
@@ -282,76 +189,48 @@ function getIsDark() {
   return document.documentElement.getAttribute("data-theme") === "dark";
 }
 
-function getDefault(item) {
-  return getIsDark() ? item.defaultDark : item.defaultLight;
+function getPalettePrimary() {
+  return (
+    getComputedStyle(document.documentElement)
+      .getPropertyValue("--palette-primary")
+      .trim() || "#f37925"
+  );
 }
 
+// "palette" = the palette's primary color; "palette-light" = the same color
+// mixed 65/35 with white, matching the dark-mode color-mix in colors.scss.
+function getDefault(item) {
+  const value = getIsDark() ? item.defaultDark : item.defaultLight;
+  if (value === "palette") return getPalettePrimary();
+  if (value === "palette-light") {
+    const rgb = hexToRgb(getPalettePrimary());
+    if (!rgb) return "#f37925";
+    return rgbToHex(...rgb.map((c) => Math.round(c * 0.65 + 255 * 0.35)));
+  }
+  return value;
+}
+
+// Light and dark keep separate custom colors, so a dark text picked for light
+// mode doesn't carry over to dark mode. Light keeps the original key so colors
+// saved before this change are kept.
+function tcKey(cssVar) {
+  return getIsDark() ? `tc_dark_${cssVar}` : `tc_${cssVar}`;
+}
+
+// A custom color goes inline on <html>. Without one the inline value is
+// removed, so the default from colors.scss applies (and can follow the palette).
 function applyTextColor(cssVar, hex) {
-  document.documentElement.style.setProperty(cssVar, hex);
+  if (hex) document.documentElement.style.setProperty(cssVar, hex);
+  else document.documentElement.style.removeProperty(cssVar);
 }
 
 function initTextColors() {
   TEXT_COLOR_VARS.forEach((item) => {
-    const stored = localStorage.getItem(`tc_${item.cssVar}`);
-    applyTextColor(item.cssVar, stored || getDefault(item));
+    applyTextColor(item.cssVar, localStorage.getItem(tcKey(item.cssVar)));
   });
 }
 
 export { initTextColors };
-
-function hsvToRgb(h, s, v) {
-  const i = Math.floor(h / 60);
-  const f = h / 60 - i;
-  const p = v * (1 - s);
-  const q = v * (1 - f * s);
-  const t = v * (1 - (1 - f) * s);
-  const m = [
-    [v, t, p],
-    [q, v, p],
-    [p, v, t],
-    [p, q, v],
-    [t, p, v],
-    [v, p, q],
-  ][i % 6];
-  return m.map((x) => Math.round(x * 255));
-}
-
-function rgbToHsv(r, g, b) {
-  r /= 255;
-  g /= 255;
-  b /= 255;
-  const max = Math.max(r, g, b),
-    min = Math.min(r, g, b),
-    d = max - min;
-  let h = 0;
-  const s = max === 0 ? 0 : d / max;
-  const v = max;
-  if (max !== min) {
-    switch (max) {
-      case r:
-        h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
-        break;
-      case g:
-        h = ((b - r) / d + 2) * 60;
-        break;
-      case b:
-        h = ((r - g) / d + 4) * 60;
-        break;
-    }
-  }
-  return [h, s, v];
-}
-
-function hexToRgb(hex) {
-  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return m
-    ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)]
-    : null;
-}
-
-function rgbToHex(r, g, b) {
-  return "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("");
-}
 
 const ColorPicker = ({ color, position, onChange, onClose }) => {
   const canvasRef = useRef(null);
@@ -508,26 +387,61 @@ const ColorPicker = ({ color, position, onChange, onClose }) => {
   );
 };
 
+// One-click colors shown on every row; "+" opens the full picker.
+function getQuickColors(item) {
+  const primary =
+    getComputedStyle(document.documentElement)
+      .getPropertyValue("--palette-primary")
+      .trim() || "#f37925";
+  const list = [
+    getDefault(item),
+    primary,
+    "#262210",
+    "#5f5f5f",
+    "#9e9e9e",
+    "#ffffff",
+  ];
+  // Drop duplicates (e.g. when the default is the palette color).
+  return list.filter(
+    (c, i) => list.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === i,
+  );
+}
+
+const sameColor = (a, b) => (a || "").toLowerCase() === (b || "").toLowerCase();
+
 const TextColorPickerDialog = ({ open, onClose }) => {
   const buildColorMap = () => {
     const map = {};
     TEXT_COLOR_VARS.forEach((item) => {
-      map[item.id] =
-        localStorage.getItem(`tc_${item.cssVar}`) || getDefault(item);
+      map[item.id] = localStorage.getItem(tcKey(item.cssVar)) || getDefault(item);
     });
     return map;
   };
 
   const [colors, setColors] = useState(buildColorMap);
+  const [openGroup, setOpenGroup] = useState(GROUPS[0].label);
   const [pickerState, setPickerState] = useState(null);
+  const isDark = getIsDark();
 
-  useEffect(() => {
-    if (open) {
-      setColors(buildColorMap());
+  // Re-read saved colors each time the dialog opens (the theme may have changed).
+  const [lastOpen, setLastOpen] = useState(open);
+  if (open !== lastOpen) {
+    setLastOpen(open);
+    if (open) setColors(buildColorMap());
+  }
+
+  const setColor = (item, hex) => {
+    if (sameColor(hex, getDefault(item))) {
+      applyTextColor(item.cssVar, null);
+      localStorage.removeItem(tcKey(item.cssVar));
+    } else {
+      applyTextColor(item.cssVar, hex);
+      localStorage.setItem(tcKey(item.cssVar), hex);
     }
-  }, [open]); // eslint-disable-line
+    setColors((prev) => ({ ...prev, [item.id]: hex }));
+  };
 
-  const handleSwatchClick = (e, id) => {
+  const handleMore = (e, id) => {
     e.stopPropagation();
     if (pickerState?.id === id) {
       setPickerState(null);
@@ -537,29 +451,10 @@ const TextColorPickerDialog = ({ open, onClose }) => {
     setPickerState({ id, position: { top: rect.bottom + 6, left: rect.left } });
   };
 
-  const handleColorChange = (id, hex) => {
-    const item = TEXT_COLOR_VARS.find((t) => t.id === id);
-    if (!item) return;
-    applyTextColor(item.cssVar, hex);
-    localStorage.setItem(`tc_${item.cssVar}`, hex);
-    setColors((prev) => ({ ...prev, [id]: hex }));
-  };
-
-  const handleReset = (id) => {
-    const item = TEXT_COLOR_VARS.find((t) => t.id === id);
-    if (!item) return;
-    const def = getDefault(item);
-    applyTextColor(item.cssVar, def);
-    localStorage.removeItem(`tc_${item.cssVar}`);
-    setColors((prev) => ({ ...prev, [id]: def }));
-    if (pickerState?.id === id) setPickerState(null);
-  };
-
   const handleResetAll = () => {
     TEXT_COLOR_VARS.forEach((item) => {
-      const def = getDefault(item);
-      applyTextColor(item.cssVar, def);
-      localStorage.removeItem(`tc_${item.cssVar}`);
+      applyTextColor(item.cssVar, null);
+      localStorage.removeItem(tcKey(item.cssVar));
     });
     setColors(buildColorMap());
     setPickerState(null);
@@ -570,86 +465,126 @@ const TextColorPickerDialog = ({ open, onClose }) => {
     onClose();
   };
 
+  const changedIn = (group) =>
+    group.ids.filter((id) => {
+      const item = TEXT_COLOR_VARS.find((t) => t.id === id);
+      return item && !sameColor(colors[id], getDefault(item));
+    }).length;
+
+  const pickerItem = pickerState
+    ? TEXT_COLOR_VARS.find((t) => t.id === pickerState.id)
+    : null;
+
   return (
-    <Dialog
+    <AppModal
       open={open}
       onClose={handleClose}
-      maxWidth={false}
-      fullWidth
-      PaperProps={{ className: "tcd-paper" }}>
-      <div className="tcd-header">
-        <div className="tcd-title-row">
-          <TextFormatIcon className="tcd-icon" />
-          <span className="tcd-title">TC &nbsp;–&nbsp; Text Color Picker</span>
-        </div>
-        <div className="tcd-header-actions">
+      maxWidth="sm"
+      icon={<TextFormatIcon className="app-modal__header-icon" />}
+      title="Text Colors">
+      <div className="tcd" onClick={() => setPickerState(null)}>
+        <div className="tcd-mode">
+          <span>
+            Editing colors for <strong>{isDark ? "Dark" : "Light"} Mode</strong>.
+            Switch the theme to edit the other one.
+          </span>
           <button
-            className="tcd-reset-all-btn"
-            onClick={handleResetAll}
-            title="Reset all to default">
-            <RestartAltIcon style={{ fontSize: 15 }} />
-            Reset All
+            type="button"
+            className="tcd-reset-all"
+            onClick={handleResetAll}>
+            <RestartAltIcon fontSize="small" />
+            Reset all
           </button>
-          <IconButton className="tcd-close" onClick={handleClose} size="small">
-            <CloseIcon fontSize="small" />
-          </IconButton>
         </div>
+
+        {GROUPS.map((group) => {
+          const isOpen = openGroup === group.label;
+          const changed = changedIn(group);
+          return (
+            <div
+              key={group.label}
+              className={`tcd-group${isOpen ? " tcd-group--open" : ""}`}>
+              <button
+                type="button"
+                className="tcd-group-head"
+                aria-expanded={isOpen}
+                onClick={() => setOpenGroup(isOpen ? null : group.label)}>
+                <span className="tcd-group-title">{group.label}</span>
+                {changed > 0 && (
+                  <span className="tcd-group-badge">{changed} changed</span>
+                )}
+                <ExpandMoreIcon className="tcd-group-arrow" fontSize="small" />
+              </button>
+
+              {isOpen && (
+                <div className="tcd-group-body">
+                  {group.note && <p className="tcd-group-note">{group.note}</p>}
+                  {group.ids.map((id) => {
+                    const item = TEXT_COLOR_VARS.find((t) => t.id === id);
+                    if (!item) return null;
+                    const current = colors[id];
+                    const quick = getQuickColors(item);
+                    const isCustom = !quick.some((c) => sameColor(c, current));
+                    return (
+                      <div key={id} className="tcd-row">
+                        <span className="tcd-sample" style={{ color: current }}>
+                          Aa
+                        </span>
+                        <span className="tcd-label">{item.label}</span>
+                        <div className="tcd-swatches">
+                          {quick.map((c, i) => (
+                            <button
+                              key={c}
+                              type="button"
+                              className={`tcd-swatch${sameColor(c, current) ? " tcd-swatch--selected" : ""}`}
+                              style={{ background: c }}
+                              title={i === 0 ? "Default" : c}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setColor(item, c);
+                              }}>
+                              {sameColor(c, current) && (
+                                <CheckIcon className="tcd-swatch-check" />
+                              )}
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            className={`tcd-swatch tcd-swatch--more${isCustom ? " tcd-swatch--selected" : ""}`}
+                            style={isCustom ? { background: current } : undefined}
+                            title="More colors"
+                            onClick={(e) => handleMore(e, id)}>
+                            {isCustom ? (
+                              <CheckIcon className="tcd-swatch-check" />
+                            ) : (
+                              <AddIcon className="tcd-swatch-plus" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })}
+
+        <p className="tcd-hint">
+          The first color in each row is the default. Changes apply right away.
+        </p>
       </div>
 
-      <DialogContent
-        className="tcd-content"
-        onClick={() => setPickerState(null)}>
-        <div className="tcd-groups">
-          {GROUPS.map((group) => (
-            <div key={group.label} className="tcd-group">
-              <div className="tcd-group-label">{group.label}</div>
-              <div className="tcd-rows">
-                {group.ids.map((id) => {
-                  const item = TEXT_COLOR_VARS.find((t) => t.id === id);
-                  if (!item) return null;
-                  const hex = colors[id];
-                  const isDefault = hex === getDefault(item);
-                  const isActive = pickerState?.id === id;
-                  return (
-                    <div
-                      key={id}
-                      className={`tcd-row ${isActive ? "tcd-row--active" : ""}`}
-                      onClick={(e) => e.stopPropagation()}>
-                      <span className="tcd-row-label">{item.label}</span>
-                      <span className="tcd-row-sample" style={{ color: hex }}>
-                        Aa
-                      </span>
-                      <span className="tcd-row-hex">{hex}</span>
-                      <button
-                        className={`tcd-swatch ${isActive ? "tcd-swatch--active" : ""}`}
-                        style={{ background: hex }}
-                        onClick={(e) => handleSwatchClick(e, id)}
-                        title="Pick color"
-                      />
-                      <button
-                        className={`tcd-reset-btn ${isDefault ? "tcd-reset-btn--hidden" : ""}`}
-                        onClick={() => handleReset(id)}
-                        title="Reset to default">
-                        <RestartAltIcon style={{ fontSize: 13 }} />
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-      </DialogContent>
-
-      {pickerState && (
+      {pickerItem && (
         <ColorPicker
-          color={colors[pickerState.id]}
+          key={pickerItem.id}
+          color={colors[pickerItem.id]}
           position={pickerState.position}
-          onChange={(hex) => handleColorChange(pickerState.id, hex)}
+          onChange={(hex) => setColor(pickerItem, hex)}
           onClose={() => setPickerState(null)}
         />
       )}
-    </Dialog>
+    </AppModal>
   );
 };
 

@@ -184,13 +184,13 @@ const OneUserModal = ({ open, onClose, selectedRow = null, onEdit }) => {
     <Dialog
       open={open}
       onClose={(e, reason) => {
-        if (reason === "backdropClick") return;
+        // MUI v9 dropped disableEscapeKeyDown, so Esc is blocked here
+        if (reason === "backdropClick" || reason === "escapeKeyDown") return;
         onClose();
       }}
-      disableEscapeKeyDown
       maxWidth="sm"
       fullWidth
-      PaperProps={{ className: "oum__paper" }}>
+      slotProps={{ paper: { className: "oum__paper" } }}>
       <div className="oum__header">
         <div className="oum__header-title">
           {isView ? (

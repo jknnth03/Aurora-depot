@@ -1,6 +1,5 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
-import { useState } from "react";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import ListItemIcon from "@mui/material/ListItemIcon";
@@ -11,6 +10,7 @@ import LightModeIcon from "@mui/icons-material/LightMode";
 import PaletteIcon from "@mui/icons-material/Palette";
 import TextFormatIcon from "@mui/icons-material/TextFormat";
 import StyleIcon from "@mui/icons-material/Style";
+import FormatSizeIcon from "@mui/icons-material/FormatSize";
 import "./AccountMenu.scss";
 import { useTheme } from "../../styles/Themecontext";
 import { setLoggingOut } from "../../app/authSlice";
@@ -18,6 +18,7 @@ import { applyPalette, initPalette } from "./PalettePickerDialog";
 import PalettePickerDialog from "./PalettePickerDialog";
 import TextColorPickerDialog from "./TextColorPickerDialog";
 import ChipColorPickerDialog from "./ChipColorPickerDialog";
+import DisplaySizeDialog from "./DisplaySizeDialog";
 
 const AccountMenu = ({ user, initials, sidebarOpen = true }) => {
   const dispatch = useDispatch();
@@ -26,7 +27,11 @@ const AccountMenu = ({ user, initials, sidebarOpen = true }) => {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [textColorOpen, setTextColorOpen] = useState(false);
   const [chipColorOpen, setChipColorOpen] = useState(false);
-  const [selectedPalette, setSelectedPalette] = useState("default-orange");
+  const [displaySizeOpen, setDisplaySizeOpen] = useState(false);
+  // Show the saved palette as selected in the picker after a page refresh
+  const [selectedPalette, setSelectedPalette] = useState(
+    () => localStorage.getItem("selectedPalette") || "default-orange",
+  );
   const open = Boolean(anchorEl);
 
   useEffect(() => {
@@ -54,6 +59,11 @@ const AccountMenu = ({ user, initials, sidebarOpen = true }) => {
   const handleChipColorPicker = () => {
     handleClose();
     setChipColorOpen(true);
+  };
+
+  const handleDisplaySize = () => {
+    handleClose();
+    setDisplaySizeOpen(true);
   };
 
   const handlePaletteSelect = (id) => {
@@ -104,9 +114,11 @@ const AccountMenu = ({ user, initials, sidebarOpen = true }) => {
             className="account-menu__switch"
             sx={{
               marginLeft: "auto",
-              "& .MuiSwitch-switchBase.Mui-checked": { color: "#f37925" },
+              "& .MuiSwitch-switchBase.Mui-checked": {
+                color: "var(--palette-primary, #f37925)",
+              },
               "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                backgroundColor: "#f37925",
+                backgroundColor: "var(--palette-primary, #f37925)",
               },
             }}
           />
@@ -137,6 +149,13 @@ const AccountMenu = ({ user, initials, sidebarOpen = true }) => {
           Chip Colors
         </MenuItem>
 
+        <MenuItem className="account-menu__item" onClick={handleDisplaySize}>
+          <ListItemIcon>
+            <FormatSizeIcon fontSize="small" />
+          </ListItemIcon>
+          Text & Icon Size
+        </MenuItem>
+
         <MenuItem
           className="account-menu__item account-menu__item--logout"
           onClick={handleLogout}>
@@ -162,6 +181,11 @@ const AccountMenu = ({ user, initials, sidebarOpen = true }) => {
       <ChipColorPickerDialog
         open={chipColorOpen}
         onClose={() => setChipColorOpen(false)}
+      />
+
+      <DisplaySizeDialog
+        open={displaySizeOpen}
+        onClose={() => setDisplaySizeOpen(false)}
       />
     </>
   );

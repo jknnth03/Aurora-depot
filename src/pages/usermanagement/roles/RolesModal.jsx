@@ -2,10 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import Dialog from "@mui/material/Dialog";
-import DialogContent from "@mui/material/DialogContent";
-import IconButton from "@mui/material/IconButton";
-import CloseIcon from "@mui/icons-material/Close";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import EditIcon from "@mui/icons-material/Edit";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
@@ -27,6 +23,7 @@ import {
 import { useGetPermissionsQuery } from "../../../features/api/usersmanagement/permissionsApi";
 import ConfirmDialog from "../../../reusable-components/confirm-dialog/ConfirmDialog";
 import { MODULES, iconStyles } from "../../../config/modules";
+import AppModal from "../../../reusable-components/app-modal/AppModal";
 import "./RolesModal.scss";
 
 const PERMISSIONS_KEY = "permissions";
@@ -219,7 +216,7 @@ const PermissionsChecklist = ({
     <div className={`rm__perm-wrap${error ? " rm__perm-wrap--error" : ""}`}>
       <span className="rm__perm-legend">
         Permissions
-        <span className="rm__required">*</span>
+        <span className="app-modal__required">*</span>
       </span>
 
       <div
@@ -418,9 +415,9 @@ const RolesModal = ({ open, onClose, selectedId = null }) => {
   };
 
   const headerIcon = {
-    add: <PeopleAltIcon className="rm__header-icon" />,
-    view: <RemoveRedEyeIcon className="rm__header-icon" />,
-    edit: <EditIcon className="rm__header-icon" />,
+    add: <PeopleAltIcon className="app-modal__header-icon" />,
+    view: <RemoveRedEyeIcon className="app-modal__header-icon" />,
+    edit: <EditIcon className="app-modal__header-icon" />,
   };
 
   const headerTitle = {
@@ -432,36 +429,22 @@ const RolesModal = ({ open, onClose, selectedId = null }) => {
   const isView = mode === "view";
 
   return (
-    <Dialog
+    <>
+    <AppModal
       open={open}
-      onClose={(e, reason) => {
-        if (reason === "backdropClick") return;
-        onClose();
-      }}
-      disableEscapeKeyDown
-      maxWidth="sm"
-      fullWidth
-      PaperProps={{ className: "rm__paper" }}>
-      <div className="rm__header">
-        <div className="rm__header-title">
-          {headerIcon[mode]}
-          <span>{headerTitle[mode]}</span>
-        </div>
-        <IconButton className="rm__close" onClick={onClose} size="small">
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </div>
-
-      <DialogContent className="rm__content">
+      onClose={onClose}
+      icon={headerIcon[mode]}
+      title={headerTitle[mode]}
+      maxWidth="sm">
         {roleLoading ? (
           <SkeletonLoader />
         ) : isView ? (
           <>
-            <div className="rm__group">
-              <p className="rm__group-label">Role Details</p>
-              <div className="rm__field">
-                <div className="rm__input-wrap rm__input-wrap--disabled">
-                  <label className="rm__label">Role Name</label>
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Role Details</p>
+              <div className="app-modal__field">
+                <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Role Name</label>
                   <input
                     type="text"
                     value={selectedRow?.name ?? ""}
@@ -470,9 +453,9 @@ const RolesModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
               </div>
-              <div className="rm__field" style={{ marginTop: 12 }}>
-                <div className="rm__input-wrap rm__input-wrap--disabled">
-                  <label className="rm__label">Description</label>
+              <div className="app-modal__field" style={{ marginTop: 12 }}>
+                <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Description</label>
                   <input
                     type="text"
                     value={selectedRow?.description ?? ""}
@@ -483,8 +466,8 @@ const RolesModal = ({ open, onClose, selectedId = null }) => {
               </div>
             </div>
 
-            <div className="rm__group">
-              <p className="rm__group-label">Permissions</p>
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Permissions</p>
               <PermissionsChecklist
                 tree={permissionTree}
                 value={getRolePermissions(selectedRow)}
@@ -493,37 +476,37 @@ const RolesModal = ({ open, onClose, selectedId = null }) => {
               />
             </div>
 
-            <div className="rm__footer">
+            <div className="app-modal__footer">
               <EditButton onClick={() => setMode("edit")} />
             </div>
           </>
         ) : (
           <form onSubmit={handleSubmit(onValidSubmit)} noValidate>
-            <div className="rm__group">
-              <p className="rm__group-label">Role Details</p>
-              <div className="rm__field">
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Role Details</p>
+              <div className="app-modal__field">
                 <div
-                  className={`rm__input-wrap${errors.name ? " rm__input-wrap--error" : ""}`}>
-                  <label className="rm__label">
+                  className={`app-modal__input-wrap${errors.name ? " app-modal__input-wrap--error" : ""}`}>
+                  <label className="app-modal__label">
                     Role Name
-                    <span className="rm__required">*</span>
+                    <span className="app-modal__required">*</span>
                   </label>
                   <input type="text" {...register("name")} autoComplete="off" />
                 </div>
                 {errors.name && (
-                  <p className="rm__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.name?.message}
                   </p>
                 )}
               </div>
 
-              <div className="rm__field" style={{ marginTop: 12 }}>
+              <div className="app-modal__field" style={{ marginTop: 12 }}>
                 <div
-                  className={`rm__input-wrap${errors.description ? " rm__input-wrap--error" : ""}`}>
-                  <label className="rm__label">
+                  className={`app-modal__input-wrap${errors.description ? " app-modal__input-wrap--error" : ""}`}>
+                  <label className="app-modal__label">
                     Description
-                    <span className="rm__required">*</span>
+                    <span className="app-modal__required">*</span>
                   </label>
                   <input
                     type="text"
@@ -532,7 +515,7 @@ const RolesModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
                 {errors.description && (
-                  <p className="rm__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.description?.message}
                   </p>
@@ -540,8 +523,8 @@ const RolesModal = ({ open, onClose, selectedId = null }) => {
               </div>
             </div>
 
-            <div className="rm__group">
-              <p className="rm__group-label">Permissions</p>
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Permissions</p>
               <Controller
                 name="permissions"
                 control={control}
@@ -556,14 +539,14 @@ const RolesModal = ({ open, onClose, selectedId = null }) => {
                 )}
               />
               {errors.permissions && (
-                <p className="rm__error" style={{ marginTop: 6 }}>
+                <p className="app-modal__error" style={{ marginTop: 6 }}>
                   <ReportProblemIcon />
                   {errors.permissions?.message}
                 </p>
               )}
             </div>
 
-            <div className="rm__footer">
+            <div className="app-modal__footer">
               {selectedId && <BackModalButton onClick={handleBack} />}
               <SaveButton
                 label={
@@ -579,7 +562,7 @@ const RolesModal = ({ open, onClose, selectedId = null }) => {
             </div>
           </form>
         )}
-      </DialogContent>
+      </AppModal>
 
       <ConfirmDialog
         open={confirmOpen}
@@ -595,7 +578,7 @@ const RolesModal = ({ open, onClose, selectedId = null }) => {
         confirmLabel={mode === "edit" ? "Update Role" : "Add Role"}
         confirmVariant="success"
       />
-    </Dialog>
+    </>
   );
 };
 

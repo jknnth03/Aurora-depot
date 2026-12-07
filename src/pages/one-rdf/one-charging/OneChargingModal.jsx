@@ -23,13 +23,13 @@ const OneChargingModal = ({ open, onClose, selectedRow = null }) => {
     <Dialog
       open={open}
       onClose={(e, reason) => {
-        if (reason === "backdropClick") return;
+        // MUI v9 dropped disableEscapeKeyDown, so Esc is blocked here
+        if (reason === "backdropClick" || reason === "escapeKeyDown") return;
         onClose();
       }}
-      disableEscapeKeyDown
       maxWidth="sm"
       fullWidth
-      PaperProps={{ className: "ocm__paper" }}>
+      slotProps={{ paper: { className: "ocm__paper" } }}>
       <div className="ocm__header">
         <div className="ocm__header-title">
           <RemoveRedEyeIcon className="ocm__header-icon" />

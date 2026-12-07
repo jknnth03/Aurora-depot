@@ -44,7 +44,7 @@
   }
 
   &__field-icon {
-    font-size: 1rem !important;
+    font-size: calc(1rem * var(--icon-scale, 1)) !important;
     flex-shrink: 0;
   }
 
@@ -72,7 +72,7 @@
     flex-shrink: 0;
 
     svg {
-      font-size: 0.9rem !important;
+      font-size: calc(0.9rem * var(--icon-scale, 1)) !important;
     }
   }
 
@@ -118,7 +118,7 @@
       border-color 0.2s;
 
     svg {
-      font-size: 1.1rem !important;
+      font-size: calc(1.1rem * var(--icon-scale, 1)) !important;
       flex-shrink: 0;
     }
 
@@ -179,7 +179,7 @@
   }
 
   &__dropdown-arrow {
-    font-size: 1rem !important;
+    font-size: calc(1rem * var(--icon-scale, 1)) !important;
     flex-shrink: 0;
     cursor: pointer;
     transition: transform 0.2s ease;

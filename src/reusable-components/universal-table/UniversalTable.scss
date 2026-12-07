@@ -83,7 +83,7 @@
   }
 
   &__sort-icon {
-    font-size: 0.9rem !important;
+    font-size: calc(0.9rem * var(--icon-scale, 1)) !important;
     transition: opacity 0.15s;
 
     &--idle {

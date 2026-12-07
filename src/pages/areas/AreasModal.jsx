@@ -2,10 +2,6 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import Dialog from "@mui/material/Dialog";
-import DialogContent from "@mui/material/DialogContent";
-import IconButton from "@mui/material/IconButton";
-import CloseIcon from "@mui/icons-material/Close";
 import MapIcon from "@mui/icons-material/Map";
 import EditIcon from "@mui/icons-material/Edit";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
@@ -25,6 +21,7 @@ import {
 } from "../../features/api/areas/areasApi";
 import { useGetUsersQuery } from "../../features/api/usersmanagement/usersApi";
 import ConfirmDialog from "../../reusable-components/confirm-dialog/ConfirmDialog";
+import AppModal from "../../reusable-components/app-modal/AppModal";
 import "./AreasModal.scss";
 
 const schema = yup.object({
@@ -292,9 +289,9 @@ const AreasModal = ({ open, onClose, selectedId = null }) => {
   };
 
   const headerIcon = {
-    add: <MapIcon className="areas-modal__header-icon" />,
-    view: <RemoveRedEyeIcon className="areas-modal__header-icon" />,
-    edit: <EditIcon className="areas-modal__header-icon" />,
+    add: <MapIcon className="app-modal__header-icon" />,
+    view: <RemoveRedEyeIcon className="app-modal__header-icon" />,
+    edit: <EditIcon className="app-modal__header-icon" />,
   };
 
   const headerTitle = {
@@ -306,39 +303,22 @@ const AreasModal = ({ open, onClose, selectedId = null }) => {
   const isView = mode === "view";
 
   return (
-    <Dialog
+    <>
+    <AppModal
       open={open}
-      onClose={(e, reason) => {
-        if (reason === "backdropClick") return;
-        onClose();
-      }}
-      disableEscapeKeyDown
-      maxWidth="sm"
-      fullWidth
-      slotProps={{ paper: { className: "areas-modal__paper" } }}>
-      <div className="areas-modal__header">
-        <div className="areas-modal__header-title">
-          {headerIcon[mode]}
-          <span>{headerTitle[mode]}</span>
-        </div>
-        <IconButton
-          className="areas-modal__close"
-          onClick={onClose}
-          size="small">
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </div>
-
-      <DialogContent className="areas-modal__content">
+      onClose={onClose}
+      icon={headerIcon[mode]}
+      title={headerTitle[mode]}
+      maxWidth="sm">
         {areaLoading ? (
           <SkeletonLoader />
         ) : isView ? (
           <>
-            <div className="areas-modal__group">
-              <p className="areas-modal__group-label">Area Details</p>
-              <div className="areas-modal__field">
-                <div className="areas-modal__input-wrap areas-modal__input-wrap--disabled">
-                  <label className="areas-modal__label">Code</label>
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Area Details</p>
+              <div className="app-modal__field">
+                <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Code</label>
                   <input
                     type="text"
                     value={selectedRow?.code ?? ""}
@@ -347,9 +327,9 @@ const AreasModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
               </div>
-              <div className="areas-modal__field" style={{ marginTop: 12 }}>
-                <div className="areas-modal__input-wrap areas-modal__input-wrap--disabled">
-                  <label className="areas-modal__label">Area Name</label>
+              <div className="app-modal__field" style={{ marginTop: 12 }}>
+                <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Area Name</label>
                   <input
                     type="text"
                     value={selectedRow?.name ?? ""}
@@ -358,9 +338,9 @@ const AreasModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
               </div>
-              <div className="areas-modal__field" style={{ marginTop: 12 }}>
-                <div className="areas-modal__input-wrap areas-modal__input-wrap--disabled">
-                  <label className="areas-modal__label">Area Head</label>
+              <div className="app-modal__field" style={{ marginTop: 12 }}>
+                <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Area Head</label>
                   <input
                     type="text"
                     value={getAreaHeadName(selectedRow?.area_head)}
@@ -371,50 +351,50 @@ const AreasModal = ({ open, onClose, selectedId = null }) => {
               </div>
             </div>
 
-            <div className="areas-modal__footer">
+            <div className="app-modal__footer">
               <EditButton onClick={() => setMode("edit")} />
             </div>
           </>
         ) : (
           <form onSubmit={handleSubmit(onValidSubmit)} noValidate>
-            <div className="areas-modal__group">
-              <p className="areas-modal__group-label">Area Details</p>
-              <div className="areas-modal__field">
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Area Details</p>
+              <div className="app-modal__field">
                 <div
-                  className={`areas-modal__input-wrap${errors.code ? " areas-modal__input-wrap--error" : ""}`}>
-                  <label className="areas-modal__label">
+                  className={`app-modal__input-wrap${errors.code ? " app-modal__input-wrap--error" : ""}`}>
+                  <label className="app-modal__label">
                     Code
-                    <span className="areas-modal__required">*</span>
+                    <span className="app-modal__required">*</span>
                   </label>
                   <input type="text" {...register("code")} autoComplete="off" />
                 </div>
                 {errors.code && (
-                  <p className="areas-modal__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.code?.message}
                   </p>
                 )}
               </div>
 
-              <div className="areas-modal__field" style={{ marginTop: 12 }}>
+              <div className="app-modal__field" style={{ marginTop: 12 }}>
                 <div
-                  className={`areas-modal__input-wrap${errors.name ? " areas-modal__input-wrap--error" : ""}`}>
-                  <label className="areas-modal__label">
+                  className={`app-modal__input-wrap${errors.name ? " app-modal__input-wrap--error" : ""}`}>
+                  <label className="app-modal__label">
                     Area Name
-                    <span className="areas-modal__required">*</span>
+                    <span className="app-modal__required">*</span>
                   </label>
                   <input type="text" {...register("name")} autoComplete="off" />
                 </div>
                 {errors.name && (
-                  <p className="areas-modal__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.name?.message}
                   </p>
                 )}
               </div>
 
-              <div className="areas-modal__field" style={{ marginTop: 12 }}>
-                <label className="areas-modal__label areas-modal__label--static">
+              <div className="app-modal__field" style={{ marginTop: 12 }}>
+                <label className="app-modal__label areas-modal__label--static">
                   Area Head
                 </label>
                 <Controller
@@ -433,7 +413,7 @@ const AreasModal = ({ open, onClose, selectedId = null }) => {
                   )}
                 />
                 {errors.area_head_id && (
-                  <p className="areas-modal__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.area_head_id?.message}
                   </p>
@@ -441,7 +421,7 @@ const AreasModal = ({ open, onClose, selectedId = null }) => {
               </div>
             </div>
 
-            <div className="areas-modal__footer">
+            <div className="app-modal__footer">
               {selectedId && (
                 <BackModalButton onClick={() => setMode("view")} />
               )}
@@ -459,7 +439,7 @@ const AreasModal = ({ open, onClose, selectedId = null }) => {
             </div>
           </form>
         )}
-      </DialogContent>
+      </AppModal>
 
       <ConfirmDialog
         open={confirmOpen}
@@ -475,7 +455,7 @@ const AreasModal = ({ open, onClose, selectedId = null }) => {
         confirmLabel={mode === "edit" ? "Update Area" : "Add Area"}
         confirmVariant="success"
       />
-    </Dialog>
+    </>
   );
 };
 

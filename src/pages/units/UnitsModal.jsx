@@ -2,11 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import Dialog from "@mui/material/Dialog";
-import DialogContent from "@mui/material/DialogContent";
-import IconButton from "@mui/material/IconButton";
 import Autocomplete from "@mui/material/Autocomplete";
-import CloseIcon from "@mui/icons-material/Close";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import EditIcon from "@mui/icons-material/Edit";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
@@ -24,6 +20,7 @@ import {
 import { useGetUsersQuery } from "../../features/api/usersmanagement/usersApi";
 import { useGetAreasQuery } from "../../features/api/areas/areasApi";
 import ConfirmDialog from "../../reusable-components/confirm-dialog/ConfirmDialog";
+import AppModal from "../../reusable-components/app-modal/AppModal";
 import "./UnitsModal.scss";
 
 const schema = yup.object({
@@ -213,9 +210,9 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
   };
 
   const headerIcon = {
-    add: <AccountTreeIcon className="um__header-icon" />,
-    view: <RemoveRedEyeIcon className="um__header-icon" />,
-    edit: <EditIcon className="um__header-icon" />,
+    add: <AccountTreeIcon className="app-modal__header-icon" />,
+    view: <RemoveRedEyeIcon className="app-modal__header-icon" />,
+    edit: <EditIcon className="app-modal__header-icon" />,
   };
 
   const headerTitle = {
@@ -229,36 +226,22 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
   const viewAreas = getAreaValues(watchedAreaIds);
 
   return (
-    <Dialog
+    <>
+    <AppModal
       open={open}
-      onClose={(e, reason) => {
-        if (reason === "backdropClick") return;
-        onClose();
-      }}
-      disableEscapeKeyDown
-      maxWidth="sm"
-      fullWidth
-      slotProps={{ paper: { className: "um__paper" } }}>
-      <div className="um__header">
-        <div className="um__header-title">
-          {headerIcon[mode]}
-          <span>{headerTitle[mode]}</span>
-        </div>
-        <IconButton className="um__close" onClick={onClose} size="small">
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </div>
-
-      <DialogContent className="um__content">
+      onClose={onClose}
+      icon={headerIcon[mode]}
+      title={headerTitle[mode]}
+      maxWidth="sm">
         {unitLoading ? (
           <SkeletonLoader />
         ) : isView ? (
           <>
-            <div className="um__group">
-              <p className="um__group-label">Unit Details</p>
-              <div className="um__field">
-                <div className="um__input-wrap um__input-wrap--disabled">
-                  <label className="um__label">Unit Code</label>
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Unit Details</p>
+              <div className="app-modal__field">
+                <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Unit Code</label>
                   <input
                     type="text"
                     value={selectedRow?.code ?? ""}
@@ -267,9 +250,9 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
               </div>
-              <div className="um__field">
-                <div className="um__input-wrap um__input-wrap--disabled">
-                  <label className="um__label">Unit Name</label>
+              <div className="app-modal__field">
+                <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Unit Name</label>
                   <input
                     type="text"
                     value={selectedRow?.name ?? ""}
@@ -278,9 +261,9 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
               </div>
-              <div className="um__field">
-                <div className="um__input-wrap um__input-wrap--disabled">
-                  <label className="um__label">Unit Head</label>
+              <div className="app-modal__field">
+                <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Unit Head</label>
                   <input
                     type="text"
                     value={viewHead ? getUserLabel(viewHead) : ""}
@@ -289,9 +272,9 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
               </div>
-              <div className="um__field">
-                <div className="um__input-wrap um__input-wrap--multi um__input-wrap--disabled">
-                  <label className="um__label">Areas</label>
+              <div className="app-modal__field">
+                <div className="app-modal__input-wrap um__input-wrap--multi app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Areas</label>
                   {viewAreas.length > 0 ? (
                     viewAreas.map((area) => (
                       <span className="um__chip-static" key={area.id}>
@@ -305,50 +288,50 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
               </div>
             </div>
 
-            <div className="um__footer">
+            <div className="app-modal__footer">
               <EditButton onClick={() => setMode("edit")} />
             </div>
           </>
         ) : (
           <form onSubmit={handleSubmit(onValidSubmit)} noValidate>
-            <div className="um__group">
-              <p className="um__group-label">Unit Details</p>
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Unit Details</p>
 
-              <div className="um__field">
+              <div className="app-modal__field">
                 <div
-                  className={`um__input-wrap${errors.code ? " um__input-wrap--error" : ""}`}>
-                  <label className="um__label">
+                  className={`app-modal__input-wrap${errors.code ? " app-modal__input-wrap--error" : ""}`}>
+                  <label className="app-modal__label">
                     Unit Code
-                    <span className="um__required">*</span>
+                    <span className="app-modal__required">*</span>
                   </label>
                   <input type="text" {...register("code")} autoComplete="off" />
                 </div>
                 {errors.code && (
-                  <p className="um__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.code?.message}
                   </p>
                 )}
               </div>
 
-              <div className="um__field">
+              <div className="app-modal__field">
                 <div
-                  className={`um__input-wrap${errors.name ? " um__input-wrap--error" : ""}`}>
-                  <label className="um__label">
+                  className={`app-modal__input-wrap${errors.name ? " app-modal__input-wrap--error" : ""}`}>
+                  <label className="app-modal__label">
                     Unit Name
-                    <span className="um__required">*</span>
+                    <span className="app-modal__required">*</span>
                   </label>
                   <input type="text" {...register("name")} autoComplete="off" />
                 </div>
                 {errors.name && (
-                  <p className="um__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.name?.message}
                   </p>
                 )}
               </div>
 
-              <div className="um__field">
+              <div className="app-modal__field">
                 <Controller
                   name="unit_head_id"
                   control={control}
@@ -371,8 +354,8 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
                       renderInput={(params) => (
                         <div
                           ref={params.slotProps?.input?.ref}
-                          className={`um__input-wrap um__input-wrap--select${errors.unit_head_id ? " um__input-wrap--error" : ""}`}>
-                          <label className="um__label">Unit Head</label>
+                          className={`app-modal__input-wrap um__input-wrap--select${errors.unit_head_id ? " app-modal__input-wrap--error" : ""}`}>
+                          <label className="app-modal__label">Unit Head</label>
                           <input type="text" {...params.slotProps?.htmlInput} />
                           {params.slotProps?.input?.endAdornment}
                         </div>
@@ -381,14 +364,14 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
                   )}
                 />
                 {errors.unit_head_id && (
-                  <p className="um__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.unit_head_id?.message}
                   </p>
                 )}
               </div>
 
-              <div className="um__field">
+              <div className="app-modal__field">
                 <Controller
                   name="area_ids"
                   control={control}
@@ -417,8 +400,8 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
                       renderInput={(params) => (
                         <div
                           ref={params.slotProps?.input?.ref}
-                          className={`um__input-wrap um__input-wrap--select um__input-wrap--multi${errors.area_ids ? " um__input-wrap--error" : ""}`}>
-                          <label className="um__label">Areas</label>
+                          className={`app-modal__input-wrap um__input-wrap--select um__input-wrap--multi${errors.area_ids ? " app-modal__input-wrap--error" : ""}`}>
+                          <label className="app-modal__label">Areas</label>
                           {params.slotProps?.input?.startAdornment}
                           <input type="text" {...params.slotProps?.htmlInput} />
                           {params.slotProps?.input?.endAdornment}
@@ -428,7 +411,7 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
                   )}
                 />
                 {errors.area_ids && (
-                  <p className="um__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.area_ids?.message}
                   </p>
@@ -436,7 +419,7 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
               </div>
             </div>
 
-            <div className="um__footer">
+            <div className="app-modal__footer">
               {selectedId && (
                 <BackModalButton onClick={() => setMode("view")} />
               )}
@@ -454,7 +437,7 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
             </div>
           </form>
         )}
-      </DialogContent>
+      </AppModal>
 
       <ConfirmDialog
         open={confirmOpen}
@@ -470,7 +453,7 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
         confirmLabel={mode === "edit" ? "Update Unit" : "Add Unit"}
         confirmVariant="success"
       />
-    </Dialog>
+    </>
   );
 };
 

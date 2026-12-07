@@ -61,11 +61,9 @@ const toCents = (value) => Math.round((Number(value) || 0) * 100);
 
 const formatCents = (cents) => String(Number((cents / 100).toFixed(2)));
 
-// A category is only "active" in a section when at least one question is checked for it
 const sectionHasCategory = (section, key) =>
   (section?.questions ?? []).some((q) => q?.[key]);
 
-// Category percentage (in cents) entered in a section. Ignored if no question is checked for that category.
 const computeSectionCategoryCents = (section) => {
   const result = {};
 
@@ -113,7 +111,6 @@ const isCategoryTotalsValid = (totals = {}) => {
 
 const buildPayload = (form) => ({
   name: form.name,
-  description: (form.description ?? "").trim(),
   checklist_type_id: form.checklist_type_id,
   sections: (form.sections ?? []).map((section) => {
     const questions = section?.questions ?? [];
@@ -190,7 +187,6 @@ const questionSchema = yup.object({
   is_equipment: yup.boolean().default(false),
 });
 
-// Percentage is required only when at least one question in the section is checked for that category
 const categoryPercentageSchema = (key, label) =>
   yup
     .string()
@@ -245,7 +241,6 @@ const sectionSchema = yup.object({
 
 const schema = yup.object({
   name: yup.string().required("Checklist name is required."),
-  description: yup.string().nullable(),
   checklist_type_id: yup
     .number()
     .typeError("Checklist type is required.")
@@ -570,7 +565,6 @@ const SectionCard = ({
     name: `sections.${sectionIndex}`,
   });
 
-  // Clear the percentage of a category once no question is checked for it anymore
   useEffect(() => {
     CATEGORIES.forEach(({ key, payloadKey }) => {
       if (
@@ -787,7 +781,6 @@ const QAChecklistModal = ({ open, onClose, selectedChecklist = null }) => {
     resolver: yupResolver(schema),
     defaultValues: {
       name: "",
-      description: "",
       checklist_type_id: "",
       sections: [emptySection()],
     },
@@ -850,7 +843,6 @@ const QAChecklistModal = ({ open, onClose, selectedChecklist = null }) => {
       setMode("add");
       reset({
         name: "",
-        description: "",
         checklist_type_id: "",
         sections: [emptySection()],
       });
@@ -860,7 +852,6 @@ const QAChecklistModal = ({ open, onClose, selectedChecklist = null }) => {
     if (!checklistDetail) return;
     reset({
       name: checklistDetail.name ?? "",
-      description: checklistDetail.description ?? "",
       checklist_type_id:
         checklistDetail.checklist_type_id ??
         checklistDetail.checklist_type?.id ??
@@ -934,10 +925,10 @@ const QAChecklistModal = ({ open, onClose, selectedChecklist = null }) => {
     <Dialog
       open={open}
       onClose={(e, reason) => {
-        if (reason === "backdropClick") return;
+        // MUI v9 dropped disableEscapeKeyDown, so Esc is blocked here
+        if (reason === "backdropClick" || reason === "escapeKeyDown") return;
         onClose();
       }}
-      disableEscapeKeyDown
       maxWidth="sm"
       fullWidth
       slotProps={{ paper: { className: "qcm__paper" } }}>
@@ -968,19 +959,6 @@ const QAChecklistModal = ({ open, onClose, selectedChecklist = null }) => {
                     className="qcm__skeleton"
                     variant="rounded"
                     height={40}
-                  />
-                </div>
-                <div className="qcm__field">
-                  <Skeleton
-                    className="qcm__skeleton"
-                    variant="text"
-                    width={100}
-                    height={16}
-                  />
-                  <Skeleton
-                    className="qcm__skeleton"
-                    variant="rounded"
-                    height={72}
                   />
                 </div>
                 <div className="qcm__field">
@@ -1019,18 +997,6 @@ const QAChecklistModal = ({ open, onClose, selectedChecklist = null }) => {
                       {errors.name.message}
                     </p>
                   )}
-                </div>
-
-                <div className="qcm__field">
-                  <div className="qcm__input-wrap qcm__input-wrap--textarea">
-                    <label className="qcm__label">Description</label>
-                    <textarea
-                      rows={3}
-                      placeholder="Enter checklist description"
-                      disabled={isView}
-                      {...register("description")}
-                    />
-                  </div>
                 </div>
 
                 <div className="qcm__field">

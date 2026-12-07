@@ -42,7 +42,7 @@
     }
 
     svg {
-      font-size: 18px;
+      font-size: calc(18px * var(--icon-scale, 1));
     }
   }
 

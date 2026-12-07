@@ -11,8 +11,6 @@ import AuroraIcon from "../../assets/aurora.svg";
 import AccountMenu from "../accountmenu/AccountMenu.jsx";
 import "./Sidebar.scss";
 
-console.log("[SIDEBAR] file loaded: v3");
-
 const KEY_ALIASES = {
   "score-grade": "score-grading",
 };
@@ -337,16 +335,6 @@ const Sidebar = ({
     .toUpperCase();
 
   const navItems = getFilteredNavItems(rawUser);
-
-  console.log(
-    "[SIDEBAR] USERS key:",
-    MODULES.USERMANAGEMENT.children.USERS.permissionKey,
-  );
-  console.log("[SIDEBAR] extracted perms:", extractUserPermissions(rawUser));
-  console.log(
-    "[SIDEBAR] navItems:",
-    navItems.map((n) => n.name),
-  );
 
   useEffect(() => {
     if (!open) return;

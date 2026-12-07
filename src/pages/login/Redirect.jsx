@@ -25,7 +25,7 @@ const Redirect = () => {
         }),
       );
       navigate("/", { replace: true });
-    } catch (e) {
+    } catch {
       window.location.href = ONE_RDF_URL;
     }
   }, [rawData]);

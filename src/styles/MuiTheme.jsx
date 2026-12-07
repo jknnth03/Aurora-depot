@@ -4,8 +4,22 @@ import {
 } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
 
+// MUI's default icon sizes, scaled by the user's Icon Size setting
+// (--icon-scale, see utils/displaySize.js). An sx fontSize still wins.
+const ICON_REM = { small: 1.25, medium: 1.5, large: 2.1875 };
+
 const theme = createTheme({
   components: {
+    MuiSvgIcon: {
+      styleOverrides: {
+        root: ({ ownerState }) => {
+          const rem = ICON_REM[ownerState.fontSize ?? "medium"];
+          return rem
+            ? { fontSize: `calc(${rem}rem * var(--icon-scale, 1))` }
+            : {};
+        },
+      },
+    },
     MuiTooltip: {
       defaultProps: {
         arrow: false,
@@ -13,7 +27,7 @@ const theme = createTheme({
       },
       styleOverrides: {
         tooltip: {
-          backgroundColor: "#f37925",
+          backgroundColor: "var(--palette-primary, #f37925)",
           color: "#ffffff",
           fontFamily: "Poppins, sans-serif",
           fontSize: "0.75rem",

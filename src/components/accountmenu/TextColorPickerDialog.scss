@@ -1,241 +1,262 @@
 @use "../../styles/colors" as *;
-@use "../../styles/mixins.scss" as *;
 
-.tcd-paper {
-  border-radius: 16px !important;
-  background-color: var(--bg-paper) !important;
-  border: 1px solid var(--border-color) !important;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18) !important;
-  font-family: "Poppins", sans-serif !important;
-  overflow: hidden !important;
-  max-width: 680px !important;
-  width: 92vw !important;
+// Text Colors dialog. The shell (header, close, content) comes from
+// AppModal / styles/_modal.scss; the color picker popup is .tcp-* below.
 
-  @include sm {
-    max-width: 100% !important;
-    width: 100vw !important;
-    margin: 0 !important;
-    border-radius: 0 !important;
-  }
+.tcd {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: "Poppins", sans-serif;
 }
 
-.tcd-header {
+.tcd-mode {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 24px 12px;
-  border-bottom: 1px solid var(--border-color);
+  gap: 12px;
+  padding: 8px 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+  background: rgba($primary-main, 0.08);
+  font-size: 0.75rem;
+  color: $text-primary;
 
-  @include sm {
-    padding: 14px 16px 10px;
+  strong {
+    color: $primary-main;
+  }
+
+  [data-theme="dark"] & {
+    background: rgba($secondary-main, 0.1);
+    color: rgba(255, 255, 255, 0.85);
+
+    strong {
+      color: $secondary-main;
+    }
   }
 }
 
-.tcd-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.tcd-icon {
-  color: $primary-main !important;
-  font-size: 1.3rem !important;
-}
-
-.tcd-title {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: $primary-main;
-  font-family: "Courier New", monospace;
-  letter-spacing: 1px;
-
-  @include xs {
-    font-size: 0.95rem;
-  }
-}
-
-.tcd-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.tcd-reset-all-btn {
-  display: flex;
+.tcd-reset-all {
+  display: inline-flex;
   align-items: center;
   gap: 4px;
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1.5px solid $border-color;
+  border-radius: 6px;
   background: transparent;
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 5px 10px;
+  font-family: inherit;
   font-size: 0.72rem;
-  font-weight: 600;
-  font-family: "Poppins", sans-serif;
-  color: var(--text-muted);
+  color: $text-muted;
   cursor: pointer;
-  transition: all 0.15s;
+
+  svg {
+    font-size: calc(0.95rem * var(--icon-scale, 1)) !important;
+  }
 
   &:hover {
     border-color: $primary-main;
     color: $primary-main;
-    background: rgba($primary-main, 0.05);
   }
-}
 
-.tcd-close {
-  color: var(--nav-icon) !important;
-
-  &:hover {
-    background: rgba($primary-main, 0.08) !important;
-    color: $primary-main !important;
+  [data-theme="dark"] & {
+    border-color: rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.6);
   }
-}
-
-.tcd-content {
-  padding: 20px 24px 24px !important;
-  overflow-y: auto !important;
-  max-height: 70vh !important;
-
-  @include sm {
-    padding: 14px 16px 20px !important;
-    max-height: 75vh !important;
-  }
-}
-
-.tcd-groups {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
 }
 
 .tcd-group {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  border: 1.5px solid $border-color;
+  border-radius: 10px;
+  overflow: hidden;
+
+  &--open {
+    border-color: $primary-main;
+  }
+
+  [data-theme="dark"] & {
+    border-color: rgba(255, 255, 255, 0.1);
+
+    &.tcd-group--open {
+      border-color: $secondary-main;
+    }
+  }
 }
 
-.tcd-group-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1.2px;
+.tcd-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+
+  &:hover {
+    background: rgba($primary-main, 0.04);
+  }
+}
+
+.tcd-group-title {
+  flex: 1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: $text-primary;
+
+  [data-theme="dark"] & {
+    color: rgba(255, 255, 255, 0.88);
+  }
+}
+
+.tcd-group-badge {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: rgba($primary-main, 0.12);
   color: $primary-main;
-  font-family: "Poppins", sans-serif;
-  padding: 0 0 4px 2px;
-  border-bottom: 1.5px solid rgba($primary-main, 0.18);
-  margin-bottom: 4px;
+
+  [data-theme="dark"] & {
+    background: rgba($secondary-main, 0.15);
+    color: $secondary-main;
+  }
 }
 
-.tcd-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.tcd-group-arrow {
+  color: $text-muted;
+  transition: transform 0.2s;
+
+  .tcd-group--open & {
+    transform: rotate(180deg);
+  }
+}
+
+.tcd-group-body {
+  padding: 2px 14px 10px;
+}
+
+.tcd-group-note {
+  margin: 0 0 6px;
+  font-size: 0.7rem;
+  font-style: italic;
+  color: $text-muted;
 }
 
 .tcd-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 10px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  transition:
-    background 0.12s,
-    border-color 0.12s;
-  cursor: default;
+  padding: 7px 0;
+  border-top: 1px solid $border-color;
 
-  &:hover {
-    background: var(--bg-subtle);
+  &:first-of-type {
+    border-top: none;
   }
 
-  &--active {
-    background: var(--bg-subtle);
-    border-color: var(--border-color);
+  [data-theme="dark"] & {
+    border-color: rgba(255, 255, 255, 0.06);
+  }
+
+  @media (max-width: 520px) {
+    flex-wrap: wrap;
   }
 }
 
-.tcd-row-label {
-  flex: 1;
-  font-size: 0.78rem;
-  font-family: "Poppins", sans-serif;
-  color: var(--text-primary);
-  min-width: 0;
-}
-
-.tcd-row-sample {
-  font-size: 0.92rem;
+// Framed so light colors (e.g. white) are still visible.
+.tcd-sample {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 26px;
+  flex-shrink: 0;
+  border: 1px solid $border-color;
+  border-radius: 6px;
+  background: $bg-main;
+  font-size: 0.85rem;
   font-weight: 700;
-  font-family: "Poppins", sans-serif;
-  width: 24px;
-  text-align: center;
-  flex-shrink: 0;
+
+  [data-theme="dark"] & {
+    border-color: rgba(255, 255, 255, 0.12);
+  }
 }
 
-.tcd-row-hex {
-  font-size: 0.68rem;
-  font-family: "Courier New", monospace;
-  color: var(--text-muted);
-  width: 62px;
-  flex-shrink: 0;
+.tcd-label {
+  flex: 1;
+  min-width: 120px;
+  font-size: 0.78rem;
+  color: $text-primary;
 
-  @include xs {
-    display: none;
+  [data-theme="dark"] & {
+    color: rgba(255, 255, 255, 0.8);
   }
+}
+
+.tcd-swatches {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .tcd-swatch {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
-  border: 1.5px solid rgba(0, 0, 0, 0.15);
-  cursor: pointer;
-  flex-shrink: 0;
-  padding: 0;
-  transition:
-    transform 0.12s,
-    box-shadow 0.12s;
-
-  &:hover {
-    transform: scale(1.2);
-  }
-
-  &--active {
-    transform: scale(1.2);
-    box-shadow:
-      0 0 0 2px #fff,
-      0 0 0 4px $primary-main;
-  }
-}
-
-.tcd-reset-btn {
-  display: flex;
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 22px;
   height: 22px;
   padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
+  border: 1.5px solid rgba(0, 0, 0, 0.15);
+  border-radius: 50%;
   cursor: pointer;
-  border-radius: 5px;
-  flex-shrink: 0;
-  transition:
-    color 0.12s,
-    background 0.12s;
+  transition: transform 0.12s;
 
   &:hover {
-    color: $primary-main;
-    background: rgba($primary-main, 0.08);
+    transform: scale(1.12);
   }
 
-  &--hidden {
-    visibility: hidden;
-    pointer-events: none;
+  &--selected {
+    box-shadow:
+      0 0 0 2px $bg-paper,
+      0 0 0 4px $primary-main;
+  }
+
+  &--more {
+    background: transparent;
+    border-style: dashed;
+    color: $text-muted;
+  }
+
+  [data-theme="dark"] & {
+    border-color: rgba(255, 255, 255, 0.25);
+
+    &.tcd-swatch--selected {
+      box-shadow:
+        0 0 0 2px $bg-paper,
+        0 0 0 4px $secondary-main;
+    }
   }
 }
 
-// ─── Color picker popup ───────────────────────────────────────────────────────
+// Check mark readable on both light and dark swatches.
+.tcd-swatch-check {
+  font-size: 0.8rem !important;
+  color: #fff;
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.9));
+}
+
+.tcd-swatch-plus {
+  font-size: 0.9rem !important;
+}
+
+.tcd-hint {
+  margin: 4px 2px 0;
+  font-size: 0.7rem;
+  color: $text-muted;
+}
 
 .tcp-popup {
   background: var(--bg-paper);
@@ -332,6 +353,7 @@
 
 .tcp-hex-input {
   flex: 1;
+  min-width: 0; // let it shrink so the Done button stays inside the popup
   font-size: 0.72rem;
   font-family: "Courier New", monospace;
   padding: 5px 7px;

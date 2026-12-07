@@ -168,13 +168,13 @@ const PermissionsModal = ({ open, onClose, selectedRow = null }) => {
     <Dialog
       open={open}
       onClose={(e, reason) => {
-        if (reason === "backdropClick") return;
+        // MUI v9 dropped disableEscapeKeyDown, so Esc is blocked here
+        if (reason === "backdropClick" || reason === "escapeKeyDown") return;
         onClose();
       }}
-      disableEscapeKeyDown
       maxWidth="sm"
       fullWidth
-      PaperProps={{ className: "rm__paper" }}>
+      slotProps={{ paper: { className: "rm__paper" } }}>
       <div className="rm__header">
         <div className="rm__header-title">
           {headerIcon[mode]}

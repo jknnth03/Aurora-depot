@@ -1,6 +1,5 @@
-import { useState } from "react";
-import { useRememberQueryParams } from "../../hooks/useRememberQueryParams";
-import useDebounce from "../../hooks/useDebounce";
+import useListPage from "../../hooks/useListPage";
+import useArchiveRestore from "../../hooks/useArchiveRestore";
 import FactCheckIcon from "@mui/icons-material/FactCheck";
 import AddIcon from "@mui/icons-material/Add";
 import Chip from "@mui/material/Chip";
@@ -31,23 +30,28 @@ import "./AreaChecklists.scss";
 const AreaChecklists = () => {
   useChipColors();
 
-  const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [sortBy, setSortBy] = useState("created_at");
-  const [sortOrder, setSortOrder] = useState("asc");
-  const [queryParams, setQueryParams, , resetAfterArchive, resetAfterRestore] =
-    useRememberQueryParams();
-  const showArchived = queryParams.status === "inactive";
-  const search = queryParams.search ?? "";
-  const debouncedSearch = useDebounce(search, 500);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedId, setSelectedId] = useState(null);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [toArchive, setToArchive] = useState(null);
-  const [restoreConfirmOpen, setRestoreConfirmOpen] = useState(false);
-  const [toRestore, setToRestore] = useState(null);
-
-  const currentStatus = showArchived ? "inactive" : "active";
+  const {
+    page,
+    setPage,
+    rowsPerPage,
+    sortBy,
+    sortOrder,
+    showArchived,
+    search,
+    debouncedSearch,
+    currentStatus,
+    resetAfterArchive,
+    resetAfterRestore,
+    handleSort,
+    handleRowsPerPage,
+    handleSearch,
+    toggleArchived,
+    modalOpen,
+    selectedId,
+    handleAdd,
+    handleRowClick,
+    handleClose,
+  } = useListPage({ initialSortBy: "created_at" });
 
   const { data, isFetching, error } = useGetAreaChecklistsQuery({
     status: currentStatus,
@@ -59,73 +63,23 @@ const AreaChecklists = () => {
   const [toggleArchiveAreaChecklist, { isLoading: isArchiving }] =
     useToggleArchiveAreaChecklistMutation();
 
+  const {
+    confirmOpen,
+    handleArchiveClick,
+    closeArchive,
+    handleConfirmArchive,
+    restoreConfirmOpen,
+    handleRestoreClick,
+    closeRestore,
+    handleConfirmRestore,
+  } = useArchiveRestore(toggleArchiveAreaChecklist, "Area checklist", {
+    onArchived: resetAfterArchive,
+    onRestored: resetAfterRestore,
+  });
+
   const is404 = error?.status === 404;
   const tableData = is404 ? [] : (data?.data?.data ?? []);
   const total = is404 ? 0 : (data?.data?.total ?? 0);
-
-  const handleSort = (key, order) => {
-    setSortBy(key);
-    setSortOrder(order);
-    setPage(1);
-  };
-  const handleRowsPerPage = (val) => {
-    setRowsPerPage(val);
-    setPage(1);
-  };
-  const handleSearch = (val) => {
-    setQueryParams({ search: val || null }, { retain: true });
-    setPage(1);
-  };
-
-  const handleRestoreClick = (row) => {
-    setToRestore(row);
-    setRestoreConfirmOpen(true);
-  };
-  const handleConfirmRestore = async () => {
-    try {
-      await toggleArchiveAreaChecklist(toRestore.id).unwrap();
-      window.__snackbar__?.enqueueSnackbar(
-        "Area checklist restored successfully.",
-        { variant: "success" },
-      );
-      setRestoreConfirmOpen(false);
-      setToRestore(null);
-      resetAfterRestore();
-    } catch (err) {
-      console.error("Restore failed:", err);
-    }
-  };
-
-  const handleAdd = () => {
-    setSelectedId(null);
-    setModalOpen(true);
-  };
-  const handleRowClick = (row) => {
-    setSelectedId(row.id);
-    setModalOpen(true);
-  };
-  const handleClose = () => {
-    setModalOpen(false);
-    setSelectedId(null);
-  };
-  const handleArchiveClick = (row) => {
-    setToArchive(row);
-    setConfirmOpen(true);
-  };
-  const handleConfirmArchive = async () => {
-    try {
-      await toggleArchiveAreaChecklist(toArchive.id).unwrap();
-      window.__snackbar__?.enqueueSnackbar(
-        "Area checklist archived successfully.",
-        { variant: "success" },
-      );
-      setConfirmOpen(false);
-      setToArchive(null);
-      resetAfterArchive();
-    } catch (err) {
-      console.error("Archive failed:", err);
-    }
-  };
 
   const renderStatusChip = (isArchivedRow) => {
     const chipId = isArchivedRow ? "chip-inactive" : "chip-active";
@@ -164,7 +118,8 @@ const AreaChecklists = () => {
       key: "is_archived",
       label: "Status",
       sortable: false,
-      render: (val) => renderStatusChip(val),
+      // Some list APIs leave is_archived out, so fall back to the list being shown
+      render: (val) => renderStatusChip(val ?? showArchived),
     },
   ];
 
@@ -186,13 +141,7 @@ const AreaChecklists = () => {
           <>
             <ArchivedButton
               active={showArchived}
-              onClick={() => {
-                setQueryParams(
-                  { status: showArchived ? "active" : "inactive" },
-                  { retain: true },
-                );
-                setPage(1);
-              }}
+              onClick={toggleArchived}
             />
             <TableSearchField
               value={search}
@@ -236,10 +185,7 @@ const AreaChecklists = () => {
 
       <ConfirmDialog
         open={confirmOpen}
-        onClose={() => {
-          setConfirmOpen(false);
-          setToArchive(null);
-        }}
+        onClose={closeArchive}
         onConfirm={handleConfirmArchive}
         isLoading={isArchiving}
         title="Archive Area Checklist"
@@ -248,10 +194,7 @@ const AreaChecklists = () => {
 
       <ConfirmDialog
         open={restoreConfirmOpen}
-        onClose={() => {
-          setRestoreConfirmOpen(false);
-          setToRestore(null);
-        }}
+        onClose={closeRestore}
         onConfirm={handleConfirmRestore}
         isLoading={isArchiving}
         title="Restore Area Checklist"

@@ -29,7 +29,7 @@
   }
 
   &__icon {
-    font-size: 1.8rem !important;
+    font-size: calc(1.8rem * var(--icon-scale, 1)) !important;
     color: $status-warning;
   }
 
@@ -52,6 +52,24 @@
     color: $text-muted;
     margin: 0 0 24px;
     line-height: 1.5;
+  }
+
+  &__extra {
+    width: 100%;
+    margin: 0 0 20px;
+    text-align: left;
+
+    .MuiOutlinedInput-root {
+      font-family: "Poppins", sans-serif;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    .MuiFormHelperText-root {
+      font-family: "Poppins", sans-serif;
+      font-size: 0.7rem;
+      margin-left: 2px;
+    }
   }
 
   &__footer {

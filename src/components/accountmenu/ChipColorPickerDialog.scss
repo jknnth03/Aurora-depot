@@ -41,7 +41,7 @@
 
 .ccd-icon {
   color: $primary-main !important;
-  font-size: 1.3rem !important;
+  font-size: calc(1.3rem * var(--icon-scale, 1)) !important;
 }
 
 .ccd-title {

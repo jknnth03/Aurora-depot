@@ -1,4 +1,6 @@
 import { useState } from "react";
+import useListPage from "../../hooks/useListPage";
+import useArchiveRestore from "../../hooks/useArchiveRestore";
 import DescriptionIcon from "@mui/icons-material/Description";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
@@ -12,8 +14,6 @@ import {
 import GuidelinesModal from "./GuidelinesModal";
 import GuidelineFileDialog from "./GuidelineFileDialog";
 import "./Guidelines.scss";
-import { useRememberQueryParams } from "../../hooks/useRememberQueryParams";
-import useDebounce from "../../hooks/useDebounce";
 import PageContainer from "../../reusable-components/page-container/PageContainer";
 import UniversalButton from "../../reusable-components/universal-buttons/UniversalButtons";
 import UniversalTable from "../../reusable-components/universal-table/UniversalTable";
@@ -106,21 +106,28 @@ const buildColumns = (isArchived, onViewFile) => [
 ];
 
 const Guidelines = () => {
-  const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [sortBy, setSortBy] = useState(null);
-  const [sortOrder, setSortOrder] = useState("asc");
-  const [queryParams, setQueryParams, , resetAfterArchive, resetAfterRestore] =
-    useRememberQueryParams();
-  const showArchived = queryParams.status === "inactive";
-  const search = queryParams.search ?? "";
-  const debouncedSearch = useDebounce(search, 500);
-  const [modalOpen, setModalOpen] = useState(false);
-  const [selectedRow, setSelectedRow] = useState(null);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [toArchive, setToArchive] = useState(null);
-  const [restoreConfirmOpen, setRestoreConfirmOpen] = useState(false);
-  const [toRestore, setToRestore] = useState(null);
+  const {
+    page,
+    setPage,
+    rowsPerPage,
+    sortBy,
+    sortOrder,
+    showArchived,
+    search,
+    debouncedSearch,
+    currentStatus,
+    resetAfterArchive,
+    resetAfterRestore,
+    handleSort,
+    handleRowsPerPage,
+    handleSearch,
+    toggleArchived,
+    modalOpen,
+    selectedRow,
+    handleAdd,
+    handleRowClick,
+    handleClose,
+  } = useListPage();
   const [fileDialogOpen, setFileDialogOpen] = useState(false);
   const [fileToView, setFileToView] = useState(null);
 
@@ -131,8 +138,6 @@ const Guidelines = () => {
 
   useChipColors();
 
-  const currentStatus = showArchived ? "inactive" : "active";
-
   const { data, isFetching, error } = useGetGuidelinesQuery({
     status: currentStatus,
     search: debouncedSearch,
@@ -142,72 +147,25 @@ const Guidelines = () => {
   const [archiveGuideline, { isLoading: isArchiving }] =
     useArchiveGuidelineMutation();
 
+  const {
+    toArchive,
+    confirmOpen,
+    handleArchiveClick,
+    closeArchive,
+    handleConfirmArchive,
+    toRestore,
+    restoreConfirmOpen,
+    handleRestoreClick,
+    closeRestore,
+    handleConfirmRestore,
+  } = useArchiveRestore(archiveGuideline, "Guideline", {
+    onArchived: resetAfterArchive,
+    onRestored: resetAfterRestore,
+  });
+
   const is404 = error?.status === 404;
   const tableData = data?.data?.data ?? [];
   const total = data?.data?.total ?? tableData.length;
-
-  const handleSort = (key, order) => {
-    setSortBy(key);
-    setSortOrder(order);
-    setPage(1);
-  };
-  const handleRowsPerPage = (val) => {
-    setRowsPerPage(val);
-    setPage(1);
-  };
-  const handleSearch = (val) => {
-    setQueryParams({ search: val || null }, { retain: true });
-    setPage(1);
-  };
-
-  const handleAdd = () => {
-    setSelectedRow(null);
-    setModalOpen(true);
-  };
-  const handleRowClick = (row) => {
-    setSelectedRow(row);
-    setModalOpen(true);
-  };
-  const handleClose = () => {
-    setModalOpen(false);
-    setSelectedRow(null);
-  };
-
-  const handleArchiveClick = (row) => {
-    setToArchive(row);
-    setConfirmOpen(true);
-  };
-  const handleConfirmArchive = async () => {
-    try {
-      await archiveGuideline(toArchive.id).unwrap();
-      window.__snackbar__?.enqueueSnackbar("Guideline archived successfully.", {
-        variant: "success",
-      });
-      setConfirmOpen(false);
-      setToArchive(null);
-      resetAfterArchive();
-    } catch (err) {
-      console.error("Archive failed:", err);
-    }
-  };
-
-  const handleRestoreClick = (row) => {
-    setToRestore(row);
-    setRestoreConfirmOpen(true);
-  };
-  const handleConfirmRestore = async () => {
-    try {
-      await archiveGuideline(toRestore.id).unwrap();
-      window.__snackbar__?.enqueueSnackbar("Guideline restored successfully.", {
-        variant: "success",
-      });
-      setRestoreConfirmOpen(false);
-      setToRestore(null);
-      resetAfterRestore();
-    } catch (err) {
-      console.error("Restore failed:", err);
-    }
-  };
 
   return (
     <>
@@ -228,13 +186,7 @@ const Guidelines = () => {
           <>
             <ArchivedButton
               active={showArchived}
-              onClick={() => {
-                setQueryParams(
-                  { status: showArchived ? "active" : "inactive" },
-                  { retain: true },
-                );
-                setPage(1);
-              }}
+              onClick={toggleArchived}
             />
             <TableSearchField
               value={search}
@@ -288,10 +240,7 @@ const Guidelines = () => {
 
       <ConfirmDialog
         open={confirmOpen}
-        onClose={() => {
-          setConfirmOpen(false);
-          setToArchive(null);
-        }}
+        onClose={closeArchive}
         onConfirm={handleConfirmArchive}
         isLoading={isArchiving}
         title="Archive Guideline"
@@ -300,10 +249,7 @@ const Guidelines = () => {
 
       <ConfirmDialog
         open={restoreConfirmOpen}
-        onClose={() => {
-          setRestoreConfirmOpen(false);
-          setToRestore(null);
-        }}
+        onClose={closeRestore}
         onConfirm={handleConfirmRestore}
         isLoading={isArchiving}
         title="Restore Guideline"

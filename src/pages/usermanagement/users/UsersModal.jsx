@@ -2,10 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { addSchema, passwordSchema } from "./UserModalSchema";
-import Dialog from "@mui/material/Dialog";
-import DialogContent from "@mui/material/DialogContent";
 import IconButton from "@mui/material/IconButton";
-import CloseIcon from "@mui/icons-material/Close";
 import EditIcon from "@mui/icons-material/Edit";
 import PersonAddIcon from "@mui/icons-material/PersonAdd";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
@@ -26,6 +23,7 @@ import {
 import { useGetRolesQuery } from "../../../features/api/usersmanagement/rolesApi";
 import ConfirmDialog from "../../../reusable-components/confirm-dialog/ConfirmDialog";
 import useDebounce from "../../../hooks/useDebounce";
+import AppModal from "../../../reusable-components/app-modal/AppModal";
 import "./UsersModal.scss";
 
 const genderLabel = (value) => {
@@ -140,11 +138,11 @@ const SkeletonLoader = () => (
     {FIELD_GROUPS.map((group) => (
       <div key={group.label} className="um__skeleton-group">
         <span className="ut__skeleton um__skeleton-label" />
-        <div className="um__grid">
+        <div className="app-modal__grid">
           {group.fields.map((f) => (
             <div
               key={f.name}
-              className={f.half ? "um__col-half" : "um__col-full"}>
+              className={f.half ? "app-modal__col-half" : "app-modal__col-full"}>
               <span className="ut__skeleton um__skeleton-field" />
             </div>
           ))}
@@ -153,9 +151,9 @@ const SkeletonLoader = () => (
     ))}
     <div className="um__skeleton-group">
       <span className="ut__skeleton um__skeleton-label" />
-      <div className="um__grid">
-        <span className="ut__skeleton um__skeleton-field um__col-half" />
-        <span className="ut__skeleton um__skeleton-field um__col-half" />
+      <div className="app-modal__grid">
+        <span className="ut__skeleton um__skeleton-field app-modal__col-half" />
+        <span className="ut__skeleton um__skeleton-field app-modal__col-half" />
       </div>
     </div>
     <div className="um__skeleton-footer">
@@ -228,9 +226,9 @@ const SearchAutocomplete = ({
 
   return (
     <div className={`um__ac${error ? " um__ac--error" : ""}`} ref={wrapRef}>
-      <label className="um__label">
+      <label className="app-modal__label">
         {label}
-        {required && <span className="um__required">*</span>}
+        {required && <span className="app-modal__required">*</span>}
       </label>
 
       <div className="um__ac-box" onClick={() => setOpen((p) => !p)}>
@@ -320,9 +318,9 @@ const SelectDropdown = ({
 
   return (
     <div className={`um__ac${error ? " um__ac--error" : ""}`} ref={wrapRef}>
-      <label className="um__label">
+      <label className="app-modal__label">
         {label}
-        {required && <span className="um__required">*</span>}
+        {required && <span className="app-modal__required">*</span>}
       </label>
 
       <div className="um__ac-box" onClick={() => setOpen((p) => !p)}>
@@ -362,10 +360,10 @@ const PhoneField = ({ label, required, value, onChange, error }) => {
 
   return (
     <div
-      className={`um__input-wrap um__input-wrap--phone${error ? " um__input-wrap--error" : ""}`}>
-      <label className="um__label">
+      className={`app-modal__input-wrap um__input-wrap--phone${error ? " app-modal__input-wrap--error" : ""}`}>
+      <label className="app-modal__label">
         {label}
-        {required && <span className="um__required">*</span>}
+        {required && <span className="app-modal__required">*</span>}
       </label>
       <span className="um__phone-prefix">+63</span>
       <input
@@ -381,10 +379,10 @@ const PhoneField = ({ label, required, value, onChange, error }) => {
 };
 
 const ViewField = ({ label, value, half }) => (
-  <div className={half ? "um__col-half" : "um__col-full"}>
-    <div className="um__field">
-      <div className="um__input-wrap um__input-wrap--disabled">
-        <label className="um__label">{label}</label>
+  <div className={half ? "app-modal__col-half" : "app-modal__col-full"}>
+    <div className="app-modal__field">
+      <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+        <label className="app-modal__label">{label}</label>
         <input type="text" value={value ?? ""} disabled readOnly />
       </div>
     </div>
@@ -396,12 +394,12 @@ const PasswordField = ({ label, name, required, register, errors }) => {
   const hasError = !!errors[name];
 
   return (
-    <div className="um__field">
+    <div className="app-modal__field">
       <div
-        className={`um__input-wrap${hasError ? " um__input-wrap--error" : ""}`}>
-        <label className="um__label">
+        className={`app-modal__input-wrap${hasError ? " app-modal__input-wrap--error" : ""}`}>
+        <label className="app-modal__label">
           {label}
-          {required && <span className="um__required">*</span>}
+          {required && <span className="app-modal__required">*</span>}
         </label>
         <input
           type={visible ? "text" : "password"}
@@ -421,7 +419,7 @@ const PasswordField = ({ label, name, required, register, errors }) => {
         </IconButton>
       </div>
       {hasError && (
-        <p className="um__error">
+        <p className="app-modal__error">
           <ReportProblemIcon />
           {errors[name]?.message}
         </p>
@@ -446,7 +444,7 @@ const FormField = ({
 
   if (isPhone) {
     return (
-      <div className="um__field">
+      <div className="app-modal__field">
         <Controller
           name={name}
           control={control}
@@ -461,7 +459,7 @@ const FormField = ({
           )}
         />
         {hasError && (
-          <p className="um__error">
+          <p className="app-modal__error">
             <ReportProblemIcon />
             {errors[name]?.message}
           </p>
@@ -472,7 +470,7 @@ const FormField = ({
 
   if (isSelect) {
     return (
-      <div className="um__field">
+      <div className="app-modal__field">
         <Controller
           name={name}
           control={control}
@@ -488,7 +486,7 @@ const FormField = ({
           )}
         />
         {hasError && (
-          <p className="um__error">
+          <p className="app-modal__error">
             <ReportProblemIcon />
             {errors[name]?.message}
           </p>
@@ -498,17 +496,17 @@ const FormField = ({
   }
 
   return (
-    <div className="um__field">
+    <div className="app-modal__field">
       <div
-        className={`um__input-wrap${hasError ? " um__input-wrap--error" : ""}`}>
-        <label className="um__label">
+        className={`app-modal__input-wrap${hasError ? " app-modal__input-wrap--error" : ""}`}>
+        <label className="app-modal__label">
           {label}
-          {required && <span className="um__required">*</span>}
+          {required && <span className="app-modal__required">*</span>}
         </label>
         <input type="text" {...register(name)} autoComplete="off" />
       </div>
       {hasError && (
-        <p className="um__error">
+        <p className="app-modal__error">
           <ReportProblemIcon />
           {errors[name]?.message}
         </p>
@@ -747,11 +745,11 @@ const UsersModal = ({
   };
 
   const headerIcon = isEditMode ? (
-    <EditIcon className="um__header-icon" />
+    <EditIcon className="app-modal__header-icon" />
   ) : isViewOnly ? (
-    <RemoveRedEyeIcon className="um__header-icon" />
+    <RemoveRedEyeIcon className="app-modal__header-icon" />
   ) : (
-    <PersonAddIcon className="um__header-icon" />
+    <PersonAddIcon className="app-modal__header-icon" />
   );
   const headerTitle = isEditMode
     ? "Edit User"
@@ -760,22 +758,15 @@ const UsersModal = ({
       : "Add User";
 
   return (
-    <Dialog
+    <>
+    <AppModal
       open={open}
-      onClose={(e, reason) => {
-        if (reason === "backdropClick") return;
-        handleModalClose();
-      }}
-      disableEscapeKeyDown
+      onClose={handleModalClose}
+      icon={headerIcon}
+      title={headerTitle}
       maxWidth="sm"
-      fullWidth
-      PaperProps={{ className: "um__paper" }}>
-      <div className="um__header">
-        <div className="um__header-title">
-          {headerIcon}
-          <span>{headerTitle}</span>
-        </div>
-        <div className="um__header-actions">
+      headerActions={
+        <>
           {isViewOnly && !isEditMode && (
             <IconButton
               className="um__edit"
@@ -784,24 +775,16 @@ const UsersModal = ({
               <EditIcon fontSize="small" />
             </IconButton>
           )}
-          <IconButton
-            className="um__close"
-            onClick={handleModalClose}
-            size="small">
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </div>
-      </div>
-
-      <DialogContent className="um__content">
+        </>
+      }>
         {userLoading ? (
           <SkeletonLoader />
         ) : isViewOnly ? (
           <>
             {FIELD_GROUPS.map((group) => (
-              <div key={group.label} className="um__group">
-                <p className="um__group-label">{group.label}</p>
-                <div className="um__grid">
+              <div key={group.label} className="app-modal__group">
+                <p className="app-modal__group-label">{group.label}</p>
+                <div className="app-modal__grid">
                   {group.fields.map((f) => {
                     const raw = rowData?.[f.name];
                     const value = f.format ? f.format(raw) : raw;
@@ -817,9 +800,9 @@ const UsersModal = ({
                 </div>
               </div>
             ))}
-            <div className="um__group">
-              <p className="um__group-label">Role & One Charging</p>
-              <div className="um__grid">
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Role & One Charging</p>
+              <div className="app-modal__grid">
                 <ViewField label="Role" half value={rowData?.role?.name} />
                 <ViewField
                   label="One Charging"
@@ -831,10 +814,10 @@ const UsersModal = ({
 
             {isEditMode && (
               <form onSubmit={handleSubmitPw(onValidPasswordSubmit)} noValidate>
-                <div className="um__group">
-                  <p className="um__group-label">Change Password</p>
-                  <div className="um__grid">
-                    <div className="um__col-full">
+                <div className="app-modal__group">
+                  <p className="app-modal__group-label">Change Password</p>
+                  <div className="app-modal__grid">
+                    <div className="app-modal__col-full">
                       <PasswordField
                         label="Old Password"
                         name="old_password"
@@ -843,7 +826,7 @@ const UsersModal = ({
                         errors={pwErrors}
                       />
                     </div>
-                    <div className="um__col-half">
+                    <div className="app-modal__col-half">
                       <PasswordField
                         label="New Password"
                         name="new_password"
@@ -852,7 +835,7 @@ const UsersModal = ({
                         errors={pwErrors}
                       />
                     </div>
-                    <div className="um__col-half">
+                    <div className="app-modal__col-half">
                       <PasswordField
                         label="Confirm Password"
                         name="confirm_password"
@@ -864,10 +847,10 @@ const UsersModal = ({
                   </div>
                 </div>
 
-                <div className="um__footer">
+                <div className="app-modal__footer">
                   <button
                     type="button"
-                    className="um__cancel-btn"
+                    className="app-modal__cancel-btn"
                     onClick={handleCancelEdit}
                     disabled={isChangingPassword}>
                     Cancel
@@ -885,10 +868,10 @@ const UsersModal = ({
           <form onSubmit={handleSubmit(onValidSubmit)} noValidate>
             {/* Search Employee — hidden when the form is prefilled from a sync */}
             {!prefillData && (
-              <div className="um__group">
-                <p className="um__group-label">Search Employee</p>
-                <div className="um__grid">
-                  <div className="um__col-full">
+              <div className="app-modal__group">
+                <p className="app-modal__group-label">Search Employee</p>
+                <div className="app-modal__grid">
+                  <div className="app-modal__col-full">
                     <SearchAutocomplete
                       label="Employee"
                       required={false}
@@ -914,13 +897,13 @@ const UsersModal = ({
             )}
 
             {FIELD_GROUPS.map((group) => (
-              <div key={group.label} className="um__group">
-                <p className="um__group-label">{group.label}</p>
-                <div className="um__grid">
+              <div key={group.label} className="app-modal__group">
+                <p className="app-modal__group-label">{group.label}</p>
+                <div className="app-modal__grid">
                   {group.fields.map((f) => (
                     <div
                       key={f.name}
-                      className={f.half ? "um__col-half" : "um__col-full"}>
+                      className={f.half ? "app-modal__col-half" : "app-modal__col-full"}>
                       <FormField
                         name={f.name}
                         label={f.label}
@@ -937,10 +920,10 @@ const UsersModal = ({
               </div>
             ))}
 
-            <div className="um__group">
-              <p className="um__group-label">Role & One Charging</p>
-              <div className="um__grid">
-                <div className="um__col-half">
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Role & One Charging</p>
+              <div className="app-modal__grid">
+                <div className="app-modal__col-half">
                   <Controller
                     name="role_id"
                     control={control}
@@ -955,13 +938,13 @@ const UsersModal = ({
                     )}
                   />
                   {errors.role_id && (
-                    <p className="um__error" style={{ marginTop: 6 }}>
+                    <p className="app-modal__error" style={{ marginTop: 6 }}>
                       <ReportProblemIcon />
                       {errors.role_id?.message}
                     </p>
                   )}
                 </div>
-                <div className="um__col-half">
+                <div className="app-modal__col-half">
                   <Controller
                     name="one_charging_id"
                     control={control}
@@ -976,7 +959,7 @@ const UsersModal = ({
                     )}
                   />
                   {errors.one_charging_id && (
-                    <p className="um__error" style={{ marginTop: 6 }}>
+                    <p className="app-modal__error" style={{ marginTop: 6 }}>
                       <ReportProblemIcon />
                       {errors.one_charging_id?.message}
                     </p>
@@ -985,7 +968,7 @@ const UsersModal = ({
               </div>
             </div>
 
-            <div className="um__footer">
+            <div className="app-modal__footer">
               <SaveButton
                 label="Add User"
                 onClick={handleSubmit(onValidSubmit)}
@@ -994,7 +977,7 @@ const UsersModal = ({
             </div>
           </form>
         )}
-      </DialogContent>
+      </AppModal>
 
       <ConfirmDialog
         open={confirmOpen}
@@ -1012,7 +995,7 @@ const UsersModal = ({
         }
         confirmVariant="success"
       />
-    </Dialog>
+    </>
   );
 };
 

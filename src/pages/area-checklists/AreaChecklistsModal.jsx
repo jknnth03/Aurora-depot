@@ -15,7 +15,6 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import {
   SaveButton,
-  EditButton,
   BackModalButton,
 } from "../../reusable-components/universal-buttons/UniversalButtons";
 import {
@@ -275,10 +274,10 @@ const AreaChecklistsModal = ({ open, onClose, selectedId = null }) => {
     <Dialog
       open={open}
       onClose={(e, reason) => {
-        if (reason === "backdropClick") return;
+        // MUI v9 dropped disableEscapeKeyDown, so Esc is blocked here
+        if (reason === "backdropClick" || reason === "escapeKeyDown") return;
         onClose();
       }}
-      disableEscapeKeyDown
       maxWidth="sm"
       fullWidth
       slotProps={{ paper: { className: "acl__paper" } }}>

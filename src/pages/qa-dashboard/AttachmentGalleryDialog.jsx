@@ -54,7 +54,7 @@ const AttachmentGalleryDialog = ({ open, onClose, attachments = [] }) => {
       onClose={onClose}
       maxWidth="md"
       fullWidth
-      PaperProps={{ className: "agd__paper" }}>
+      slotProps={{ paper: { className: "agd__paper" } }}>
       <div className="agd__header">
         <div className="agd__header-left">
           <PhotoLibraryIcon className="agd__header-icon" />

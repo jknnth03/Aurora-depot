@@ -2,10 +2,6 @@ import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import Dialog from "@mui/material/Dialog";
-import DialogContent from "@mui/material/DialogContent";
-import IconButton from "@mui/material/IconButton";
-import CloseIcon from "@mui/icons-material/Close";
 import EventBusyIcon from "@mui/icons-material/EventBusy";
 import ReportProblemIcon from "@mui/icons-material/ReportProblem";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
@@ -15,6 +11,7 @@ import {
   useGetLateGraceDaySettingsQuery,
 } from "../../features/api/grace-period/gracePeriodSetting";
 import ConfirmDialog from "../../reusable-components/confirm-dialog/ConfirmDialog";
+import AppModal from "../../reusable-components/app-modal/AppModal";
 import "./GracePeriodSettingModal.scss";
 
 const schema = yup.object({
@@ -94,39 +91,25 @@ const GracePeriodSettingModal = ({ open, onClose }) => {
   };
 
   return (
-    <Dialog
+    <>
+    <AppModal
       open={open}
-      onClose={(e, reason) => {
-        if (reason === "backdropClick") return;
-        onClose();
-      }}
-      disableEscapeKeyDown
-      maxWidth="sm"
-      fullWidth
-      slotProps={{ paper: { className: "gpsm__paper" } }}>
-      <div className="gpsm__header">
-        <div className="gpsm__header-title">
-          <EventBusyIcon className="gpsm__header-icon" />
-          <span>Add Grace Period Setting</span>
-        </div>
-        <IconButton className="gpsm__close" onClick={onClose} size="small">
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </div>
-
-      <DialogContent className="gpsm__content">
+      onClose={onClose}
+      icon={<EventBusyIcon className="app-modal__header-icon" />}
+      title={"Add Grace Period Setting"}
+      maxWidth="sm">
         <form onSubmit={handleSubmit(onValidSubmit)} noValidate>
-          <div className="gpsm__group">
-            <p className="gpsm__group-label">Grace Period Details</p>
+          <div className="app-modal__group">
+            <p className="app-modal__group-label">Grace Period Details</p>
 
-            <div className="gpsm__field">
+            <div className="app-modal__field">
               <div
-                className={`gpsm__input-wrap${
-                  errors.days ? " gpsm__input-wrap--error" : ""
+                className={`app-modal__input-wrap${
+                  errors.days ? " app-modal__input-wrap--error" : ""
                 }`}>
-                <label className="gpsm__label">
+                <label className="app-modal__label">
                   Grace Days
-                  <span className="gpsm__required">*</span>
+                  <span className="app-modal__required">*</span>
                 </label>
                 <input
                   type="number"
@@ -136,14 +119,14 @@ const GracePeriodSettingModal = ({ open, onClose }) => {
                 />
               </div>
               {errors.days && (
-                <p className="gpsm__error">
+                <p className="app-modal__error">
                   <ReportProblemIcon />
                   {errors.days?.message}
                 </p>
               )}
             </div>
 
-            <div className="gpsm__field" style={{ marginTop: 16 }}>
+            <div className="app-modal__field" style={{ marginTop: 16 }}>
               <Controller
                 name="is_active"
                 control={control}
@@ -174,7 +157,7 @@ const GracePeriodSettingModal = ({ open, onClose }) => {
             </div>
           </div>
 
-          <div className="gpsm__footer">
+          <div className="app-modal__footer">
             <SaveButton
               label={isLoading ? "Saving..." : "Add Grace Period"}
               onClick={handleSubmit(onValidSubmit)}
@@ -182,7 +165,7 @@ const GracePeriodSettingModal = ({ open, onClose }) => {
             />
           </div>
         </form>
-      </DialogContent>
+      </AppModal>
 
       <ConfirmDialog
         open={confirmOpen}
@@ -198,7 +181,7 @@ const GracePeriodSettingModal = ({ open, onClose }) => {
         confirmLabel="Add Grace Period"
         confirmVariant="success"
       />
-    </Dialog>
+    </>
   );
 };
 

@@ -6,7 +6,6 @@ import CircularProgress from "@mui/material/CircularProgress";
 import CloseIcon from "@mui/icons-material/Close";
 import DescriptionIcon from "@mui/icons-material/Description";
 import DownloadIcon from "@mui/icons-material/Download";
-import DownloadingIcon from "@mui/icons-material/Downloading";
 import BrokenImageIcon from "@mui/icons-material/BrokenImage";
 import "./GuidelineFileDialog.scss";
 
@@ -37,7 +36,6 @@ const fixFileUrl = (rawUrl) => {
 const GuidelineFileDialog = ({ open, onClose, fileUrl, filename }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
 
   const resolvedUrl = fixFileUrl(fileUrl);
 
@@ -66,7 +64,7 @@ const GuidelineFileDialog = ({ open, onClose, fileUrl, filename }) => {
       onClose={onClose}
       maxWidth="md"
       fullWidth
-      PaperProps={{ className: "gfd__paper" }}>
+      slotProps={{ paper: { className: "gfd__paper" } }}>
       <div className="gfd__header">
         <div className="gfd__header-title">
           <DescriptionIcon className="gfd__header-icon" />
@@ -77,13 +75,8 @@ const GuidelineFileDialog = ({ open, onClose, fileUrl, filename }) => {
             <IconButton
               size="small"
               className="gfd__download"
-              onClick={handleDownload}
-              disabled={isDownloading}>
-              {isDownloading ? (
-                <DownloadingIcon fontSize="small" />
-              ) : (
-                <DownloadIcon fontSize="small" />
-              )}
+              onClick={handleDownload}>
+              <DownloadIcon fontSize="small" />
             </IconButton>
           )}
           <IconButton className="gfd__close" onClick={onClose} size="small">

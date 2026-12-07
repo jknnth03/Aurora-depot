@@ -139,7 +139,12 @@ const QAWeekScoreDialog = ({ open, onClose, weeklyRecord, checklistId }) => {
       signature_refused: weeklyRecord?.signature_refused ?? false,
       signed_at: weeklyRecord?.signed_at ?? null,
     });
-  }, [weeklyRecord?.id]);
+  }, [
+    weeklyRecord?.id,
+    weeklyRecord?.signature_url,
+    weeklyRecord?.signature_refused,
+    weeklyRecord?.signed_at,
+  ]);
 
   const resolvedChecklistId = checklistId ?? weeklyRecord?.area_checklist_id;
 
@@ -214,7 +219,7 @@ const QAWeekScoreDialog = ({ open, onClose, weeklyRecord, checklistId }) => {
         maxWidth="sm"
         fullWidth
         className="qsd"
-        PaperProps={{ className: "qsd__paper" }}>
+        slotProps={{ paper: { className: "qsd__paper" } }}>
         <div className="qsd__header">
           <div className="qsd__header-left">
             <AssessmentIcon className="qsd__header-icon" />
@@ -424,7 +429,7 @@ const QAWeekScoreDialog = ({ open, onClose, weeklyRecord, checklistId }) => {
         onClose={() => setRefuseConfirmOpen(false)}
         maxWidth="xs"
         fullWidth
-        PaperProps={{ className: "qsd-confirm__paper" }}>
+        slotProps={{ paper: { className: "qsd-confirm__paper" } }}>
         <div className="qsd-confirm__body">
           <WarningAmberIcon className="qsd-confirm__icon" />
           <p className="qsd-confirm__title">Refuse to Sign?</p>

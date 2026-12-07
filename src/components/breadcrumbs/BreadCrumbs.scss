@@ -50,7 +50,7 @@
     align-items: center;
 
     svg {
-      font-size: 15px !important;
+      font-size: calc(15px * var(--icon-scale, 1)) !important;
       color: $text-muted;
     }
   }

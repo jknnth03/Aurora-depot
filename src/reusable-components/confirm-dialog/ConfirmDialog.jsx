@@ -15,6 +15,10 @@ const ConfirmDialog = ({
   isLoading = false,
   isFetching = false,
   confirmVariant = "danger",
+  // Optional: block the confirm button (e.g. until a required field is filled)
+  confirmDisabled = false,
+  // Optional extra content shown under the message (e.g. a reason field)
+  children,
 }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -44,7 +48,7 @@ const ConfirmDialog = ({
       onClose={handleClose}
       maxWidth="xs"
       fullWidth
-      PaperProps={{ className: "cd__paper" }}>
+      slotProps={{ paper: { className: "cd__paper" } }}>
       <DialogContent className="cd__content">
         <div className="cd__icon-wrap">
           <WarningAmberIcon className="cd__icon" />
@@ -52,6 +56,8 @@ const ConfirmDialog = ({
 
         <h3 className="cd__title">{title}</h3>
         {message && <p className="cd__message">{message}</p>}
+
+        {children && <div className="cd__extra">{children}</div>}
 
         <div className="cd__footer">
           <button
@@ -63,7 +69,7 @@ const ConfirmDialog = ({
           <button
             className={`cd__confirm-btn cd__confirm-btn--${confirmVariant}`}
             onClick={handleConfirm}
-            disabled={loading}>
+            disabled={loading || confirmDisabled}>
             {loading ? "Processing..." : confirmLabel}
           </button>
         </div>

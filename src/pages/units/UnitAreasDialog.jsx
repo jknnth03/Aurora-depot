@@ -11,7 +11,7 @@ const UnitAreasDialog = ({ open, onClose, areas = [], unitName = "" }) => (
     onClose={onClose}
     maxWidth="xs"
     fullWidth
-    PaperProps={{ className: "uad__paper" }}>
+    slotProps={{ paper: { className: "uad__paper" } }}>
     <div className="uad__header">
       <div className="uad__header-title">
         <MapIcon className="uad__header-icon" />

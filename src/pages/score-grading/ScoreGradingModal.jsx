@@ -2,10 +2,6 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import Dialog from "@mui/material/Dialog";
-import DialogContent from "@mui/material/DialogContent";
-import IconButton from "@mui/material/IconButton";
-import CloseIcon from "@mui/icons-material/Close";
 import GradeIcon from "@mui/icons-material/Grade";
 import EditIcon from "@mui/icons-material/Edit";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
@@ -21,6 +17,7 @@ import {
   useUpdateScoreGradingMutation,
 } from "../../features/api/score-grading/scoreGradingApi";
 import ConfirmDialog from "../../reusable-components/confirm-dialog/ConfirmDialog";
+import AppModal from "../../reusable-components/app-modal/AppModal";
 import "./ScoreGradingModal.scss";
 
 const schema = yup.object({
@@ -163,9 +160,9 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
   };
 
   const headerIcon = {
-    add: <GradeIcon className="sgm__header-icon" />,
-    view: <RemoveRedEyeIcon className="sgm__header-icon" />,
-    edit: <EditIcon className="sgm__header-icon" />,
+    add: <GradeIcon className="app-modal__header-icon" />,
+    view: <RemoveRedEyeIcon className="app-modal__header-icon" />,
+    edit: <EditIcon className="app-modal__header-icon" />,
   };
 
   const headerTitle = {
@@ -178,36 +175,22 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
   const isEdit = mode === "edit";
 
   return (
-    <Dialog
+    <>
+    <AppModal
       open={open}
-      onClose={(e, reason) => {
-        if (reason === "backdropClick") return;
-        onClose();
-      }}
-      disableEscapeKeyDown
-      maxWidth="sm"
-      fullWidth
-      PaperProps={{ className: "sgm__paper" }}>
-      <div className="sgm__header">
-        <div className="sgm__header-title">
-          {headerIcon[mode]}
-          <span>{headerTitle[mode]}</span>
-        </div>
-        <IconButton className="sgm__close" onClick={onClose} size="small">
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </div>
-
-      <DialogContent className="sgm__content">
+      onClose={onClose}
+      icon={headerIcon[mode]}
+      title={headerTitle[mode]}
+      maxWidth="sm">
         {scoreGradingLoading ? (
           <SkeletonLoader />
         ) : isView ? (
           <>
-            <div className="sgm__group">
-              <p className="sgm__group-label">Score Grading Details</p>
-              <div className="sgm__field">
-                <div className="sgm__input-wrap sgm__input-wrap--disabled">
-                  <label className="sgm__label">Percentage</label>
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Score Grading Details</p>
+              <div className="app-modal__field">
+                <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Percentage</label>
                   <input
                     type="text"
                     value={
@@ -220,9 +203,9 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
               </div>
-              <div className="sgm__field" style={{ marginTop: 12 }}>
-                <div className="sgm__input-wrap sgm__input-wrap--disabled">
-                  <label className="sgm__label">Layer</label>
+              <div className="app-modal__field" style={{ marginTop: 12 }}>
+                <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Layer</label>
                   <input
                     type="text"
                     value={selectedRow?.layer ?? ""}
@@ -231,9 +214,9 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
               </div>
-              <div className="sgm__field" style={{ marginTop: 12 }}>
-                <div className="sgm__input-wrap sgm__input-wrap--disabled">
-                  <label className="sgm__label">Description</label>
+              <div className="app-modal__field" style={{ marginTop: 12 }}>
+                <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Description</label>
                   <input
                     type="text"
                     value={selectedRow?.description ?? "-"}
@@ -244,20 +227,20 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
               </div>
             </div>
 
-            <div className="sgm__footer">
+            <div className="app-modal__footer">
               <EditButton onClick={() => setMode("edit")} />
             </div>
           </>
         ) : (
           <form onSubmit={handleSubmit(onValidSubmit)} noValidate>
-            <div className="sgm__group">
-              <p className="sgm__group-label">Score Grading Details</p>
-              <div className="sgm__field">
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Score Grading Details</p>
+              <div className="app-modal__field">
                 <div
-                  className={`sgm__input-wrap${errors.percentage ? " sgm__input-wrap--error" : ""}`}>
-                  <label className="sgm__label">
+                  className={`app-modal__input-wrap${errors.percentage ? " app-modal__input-wrap--error" : ""}`}>
+                  <label className="app-modal__label">
                     Percentage
-                    <span className="sgm__required">*</span>
+                    <span className="app-modal__required">*</span>
                   </label>
                   <input
                     type="number"
@@ -284,19 +267,19 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
                 {errors.percentage && (
-                  <p className="sgm__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.percentage?.message}
                   </p>
                 )}
               </div>
 
-              <div className="sgm__field" style={{ marginTop: 12 }}>
+              <div className="app-modal__field" style={{ marginTop: 12 }}>
                 <div
-                  className={`sgm__input-wrap${errors.layer ? " sgm__input-wrap--error" : ""}${isEdit ? " sgm__input-wrap--disabled" : ""}`}>
-                  <label className="sgm__label">
+                  className={`app-modal__input-wrap${errors.layer ? " app-modal__input-wrap--error" : ""}${isEdit ? " app-modal__input-wrap--disabled" : ""}`}>
+                  <label className="app-modal__label">
                     Layer
-                    <span className="sgm__required">*</span>
+                    <span className="app-modal__required">*</span>
                   </label>
                   <input
                     type="number"
@@ -307,17 +290,17 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
                 {errors.layer && !isEdit && (
-                  <p className="sgm__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.layer?.message}
                   </p>
                 )}
               </div>
 
-              <div className="sgm__field" style={{ marginTop: 12 }}>
+              <div className="app-modal__field" style={{ marginTop: 12 }}>
                 <div
-                  className={`sgm__input-wrap${errors.description ? " sgm__input-wrap--error" : ""}`}>
-                  <label className="sgm__label">Description</label>
+                  className={`app-modal__input-wrap${errors.description ? " app-modal__input-wrap--error" : ""}`}>
+                  <label className="app-modal__label">Description</label>
                   <input
                     type="text"
                     {...register("description")}
@@ -325,7 +308,7 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
                 {errors.description && (
-                  <p className="sgm__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.description?.message}
                   </p>
@@ -333,7 +316,7 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
               </div>
             </div>
 
-            <div className="sgm__footer">
+            <div className="app-modal__footer">
               {selectedId && (
                 <BackModalButton onClick={() => setMode("view")} />
               )}
@@ -351,7 +334,7 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
             </div>
           </form>
         )}
-      </DialogContent>
+      </AppModal>
 
       <ConfirmDialog
         open={confirmOpen}
@@ -367,7 +350,7 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
         confirmLabel={mode === "edit" ? "Update" : "Add"}
         confirmVariant="success"
       />
-    </Dialog>
+    </>
   );
 };
 

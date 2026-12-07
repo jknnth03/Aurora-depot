@@ -1,3 +1,4 @@
+@use "sass:color";
 @use "../../../styles/colors" as *;
 
 .oum {
@@ -58,7 +59,7 @@
     }
 
     &:hover {
-      color: darken($status-success, 8%) !important;
+      color: color.adjust($status-success, $lightness: -8%) !important;
     }
   }
 

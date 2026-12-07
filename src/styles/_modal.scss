@@ -1,0 +1,591 @@
+@use "colors" as *;
+
+// ─────────────────────────────────────────────────────────────
+// Shared modal / dialog styles.
+// Loaded once globally from App.scss. Every add/view/edit modal
+// uses these `app-modal__*` classes, so a change here applies to
+// all of them. Keep modal-specific styles in that modal's own SCSS.
+// ─────────────────────────────────────────────────────────────
+
+// Single place to tune the look of every modal.
+$modal-font: "Poppins", sans-serif;
+$modal-radius: 14px;
+$modal-field-radius: 8px;
+$modal-field-bg: $bg-main;
+$modal-font-size: 0.82rem;
+$modal-small-font-size: 0.68rem;
+
+.app-modal {
+  // ── Shell ────────────────────────────────────────────────
+  &__paper {
+    border-radius: $modal-radius !important;
+    font-family: $modal-font;
+    background: $bg-main !important;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.14) !important;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px 12px;
+  }
+
+  &__header-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: $primary-main;
+    font-family: $modal-font;
+
+    [data-theme="dark"] & {
+      color: $secondary-main;
+    }
+  }
+
+  &__header-icon {
+    font-size: calc(1.1rem * var(--icon-scale, 1)) !important;
+    color: $primary-main;
+
+    [data-theme="dark"] & {
+      color: $secondary-main;
+    }
+  }
+
+  &__header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__close {
+    color: $text-muted !important;
+    transition: color 0.15s !important;
+
+    &:hover {
+      color: $primary-main !important;
+    }
+  }
+
+  &__content {
+    padding: 16px 20px 20px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    max-height: 70vh;
+
+    &:not(:hover) {
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    &:hover {
+      &::-webkit-scrollbar {
+        width: 4px;
+      }
+      &::-webkit-scrollbar-thumb {
+        background: $primary-main;
+        border-radius: 4px;
+      }
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+    }
+  }
+
+  // ── Layout ───────────────────────────────────────────────
+  &__group {
+    margin-bottom: 16px;
+  }
+
+  &__group-label {
+    font-size: $modal-small-font-size;
+    font-weight: 600;
+    color: $text-muted;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin: 0 0 10px;
+    font-family: $modal-font;
+
+    [data-theme="dark"] & {
+      color: rgba(255, 255, 255, 0.35);
+    }
+  }
+
+  &__stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  &__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  &__col-half {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 140px;
+  }
+
+  &__col-full {
+    flex: 1 1 100%;
+  }
+
+  // ── Fields ───────────────────────────────────────────────
+  &__field {
+    position: relative;
+  }
+
+  &__label {
+    position: absolute;
+    top: -9px;
+    left: 12px;
+    background: $modal-field-bg;
+    padding: 0 4px;
+    font-size: $modal-small-font-size;
+    font-weight: 400;
+    color: $text-muted;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    z-index: 1;
+    transition: color 0.2s;
+    font-family: $modal-font;
+
+    [data-theme="dark"] & {
+      color: rgba(255, 255, 255, 0.4);
+    }
+  }
+
+  &__required {
+    color: $status-error;
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-left: 2px;
+  }
+
+  &__input-wrap {
+    display: flex;
+    align-items: center;
+    border: 1.5px solid $border-color;
+    border-radius: $modal-field-radius;
+    background: $modal-field-bg;
+    padding: 0 12px;
+    transition: border-color 0.2s;
+
+    [data-theme="dark"] & {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    &:focus-within {
+      border-color: $primary-main;
+
+      .app-modal__label {
+        color: $primary-main;
+      }
+    }
+
+    &--error {
+      border-color: $status-error !important;
+
+      .app-modal__label {
+        color: $status-error !important;
+      }
+    }
+
+    &--disabled {
+      background: rgba($primary-main, 0.03) !important;
+      border-color: $border-color !important;
+      cursor: default;
+      pointer-events: none;
+
+      [data-theme="dark"] & {
+        background: rgba(255, 255, 255, 0.02) !important;
+        border-color: rgba(255, 255, 255, 0.06) !important;
+      }
+
+      input,
+      textarea {
+        color: $text-muted !important;
+        cursor: default;
+
+        [data-theme="dark"] & {
+          color: rgba(255, 255, 255, 0.4) !important;
+        }
+      }
+
+      .app-modal__label {
+        color: $text-muted !important;
+        opacity: 0.7;
+      }
+    }
+
+    input,
+    select,
+    textarea {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 11px 0;
+      font-size: $modal-font-size;
+      font-weight: 400;
+      color: $text-primary;
+      outline: none;
+      font-family: $modal-font;
+
+      [data-theme="dark"] & {
+        color: rgba(255, 255, 255, 0.85);
+      }
+    }
+
+    input {
+      &::-webkit-outer-spin-button,
+      &::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      &[type="number"] {
+        -moz-appearance: textfield;
+      }
+    }
+  }
+
+  &__select {
+    cursor: pointer;
+
+    option {
+      background: $bg-main;
+      color: $text-primary;
+
+      [data-theme="dark"] & {
+        background: $bg-paper;
+      }
+    }
+  }
+
+  &__error {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 5px;
+    margin-left: 4px;
+    font-size: $modal-small-font-size;
+    font-weight: 400;
+    color: $status-error;
+    font-family: $modal-font;
+
+    svg {
+      font-size: calc(0.72rem * var(--icon-scale, 1)) !important;
+    }
+  }
+
+  // ── Custom dropdown (search + options) ───────────────────
+  &__ac {
+    position: relative;
+    border: 1.5px solid $border-color;
+    border-radius: $modal-field-radius;
+    background: $modal-field-bg;
+    transition: border-color 0.2s;
+
+    [data-theme="dark"] & {
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    &:focus-within {
+      border-color: $primary-main;
+
+      .app-modal__label {
+        color: $primary-main;
+      }
+    }
+
+    &--error {
+      border-color: $status-error !important;
+
+      .app-modal__label {
+        color: $status-error !important;
+      }
+    }
+  }
+
+  &__ac-box {
+    min-height: 44px;
+    padding: 0 12px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__ac-arrow {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    color: $text-muted;
+
+    svg {
+      font-size: calc(1.2rem * var(--icon-scale, 1)) !important;
+    }
+  }
+
+  &__ac-search-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    color: $text-muted;
+  }
+
+  &__ac-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: $modal-font;
+    font-size: $modal-font-size;
+    color: $text-primary;
+    padding: 0;
+
+    &::placeholder {
+      color: $text-muted;
+    }
+
+    [data-theme="dark"] & {
+      color: rgba(255, 255, 255, 0.85);
+    }
+  }
+
+  &__ac-value {
+    font-size: $modal-font-size;
+    font-weight: 400;
+    color: $text-primary;
+    font-family: $modal-font;
+
+    [data-theme="dark"] & {
+      color: rgba(255, 255, 255, 0.85);
+    }
+  }
+
+  &__ac-placeholder {
+    font-size: $modal-font-size;
+    color: $text-muted;
+    font-family: $modal-font;
+  }
+
+  &__ac-dropdown {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 10;
+    border: 1.5px solid $border-color;
+    border-radius: $modal-field-radius;
+    background: $bg-paper;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+
+    [data-theme="dark"] & {
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  &__ac-options {
+    max-height: 180px;
+    overflow-y: auto;
+
+    &::-webkit-scrollbar {
+      width: 4px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: $primary-main;
+      border-radius: 4px;
+    }
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  }
+
+  &__ac-option {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    font-size: 0.8rem;
+    font-family: $modal-font;
+    color: $text-primary;
+    cursor: pointer;
+    transition: background 0.12s;
+
+    &:hover {
+      background: rgba($primary-main, 0.06);
+    }
+
+    &--selected {
+      color: $primary-main;
+      font-weight: 600;
+
+      [data-theme="dark"] & {
+        color: $secondary-main;
+      }
+    }
+
+    [data-theme="dark"] & {
+      color: rgba(255, 255, 255, 0.85);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.05);
+      }
+    }
+  }
+
+  &__ac-empty {
+    font-size: 0.78rem;
+    color: $text-muted;
+    font-family: $modal-font;
+    text-align: center;
+    padding: 16px;
+    margin: 0;
+  }
+
+  // ── MUI Autocomplete popup (PaperComponent / slotProps.paper) ─
+  &__autocomplete-paper {
+    font-family: $modal-font !important;
+    font-size: $modal-font-size !important;
+    border-radius: $modal-field-radius !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1) !important;
+    background: $bg-main !important;
+
+    [data-theme="dark"] & {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .MuiAutocomplete-option {
+      font-size: $modal-font-size;
+      font-family: $modal-font;
+      padding: 8px 14px;
+      color: $text-primary;
+
+      [data-theme="dark"] & {
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      &.Mui-focused,
+      &:hover {
+        background: rgba($primary-main, 0.06) !important;
+
+        [data-theme="dark"] & {
+          background: rgba($secondary-main, 0.08) !important;
+        }
+      }
+
+      &[aria-selected="true"] {
+        background: rgba($primary-main, 0.1) !important;
+        color: $primary-main;
+
+        [data-theme="dark"] & {
+          background: rgba($secondary-main, 0.12) !important;
+          color: $secondary-main;
+        }
+      }
+    }
+
+    .MuiAutocomplete-noOptions,
+    .MuiAutocomplete-loading {
+      font-size: 0.78rem;
+      font-family: $modal-font;
+      color: $text-muted;
+      padding: 10px 14px;
+    }
+  }
+
+  // ── Footer & buttons ─────────────────────────────────────
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid $border-color;
+
+    [data-theme="dark"] & {
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+  }
+
+  // Footer that sits outside DialogContent (e.g. UsersModal)
+  &__footer--outside {
+    margin-top: 0;
+    padding: 12px 20px 16px;
+  }
+
+  &__cancel-btn,
+  &__back-btn {
+    font-family: $modal-font;
+    font-size: $modal-font-size;
+    font-weight: 500;
+    color: $text-muted;
+    background: transparent;
+    border: 1.5px solid $border-color;
+    border-radius: $modal-field-radius;
+    padding: 8px 22px;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      color 0.15s;
+
+    &:hover:not(:disabled) {
+      border-color: $primary-main;
+      color: $primary-main;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    [data-theme="dark"] & {
+      border-color: rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.5);
+
+      &:hover:not(:disabled) {
+        border-color: $secondary-main;
+        color: $secondary-main;
+      }
+    }
+  }
+
+  // ── Loading skeleton ─────────────────────────────────────
+  &__skeleton-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 4px 0;
+
+    .ut__skeleton {
+      height: 44px;
+      border-radius: $modal-field-radius;
+      display: block;
+    }
+  }
+
+  &__skeleton-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+
+    .ut__skeleton {
+      height: 36px;
+      border-radius: $modal-field-radius;
+    }
+  }
+}

@@ -2,9 +2,6 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import Dialog from "@mui/material/Dialog";
-import DialogContent from "@mui/material/DialogContent";
-import IconButton from "@mui/material/IconButton";
 import Checkbox from "@mui/material/Checkbox";
 import CloseIcon from "@mui/icons-material/Close";
 import ChecklistIcon from "@mui/icons-material/Checklist";
@@ -26,6 +23,7 @@ import {
 } from "../../features/api/checklist-type/checklistTypeApi";
 import { useGetUnitsQuery } from "../../features/api/units/unitsApi";
 import ConfirmDialog from "../../reusable-components/confirm-dialog/ConfirmDialog";
+import AppModal from "../../reusable-components/app-modal/AppModal";
 import "./ChecklistTypeModal.scss";
 
 const schema = yup.object({
@@ -286,9 +284,9 @@ const ChecklistTypeModal = ({ open, onClose, selectedId = null }) => {
   };
 
   const headerIcon = {
-    add: <ChecklistIcon className="ctm__header-icon" />,
-    view: <RemoveRedEyeIcon className="ctm__header-icon" />,
-    edit: <EditIcon className="ctm__header-icon" />,
+    add: <ChecklistIcon className="app-modal__header-icon" />,
+    view: <RemoveRedEyeIcon className="app-modal__header-icon" />,
+    edit: <EditIcon className="app-modal__header-icon" />,
   };
 
   const headerTitle = {
@@ -300,36 +298,22 @@ const ChecklistTypeModal = ({ open, onClose, selectedId = null }) => {
   const isView = mode === "view";
 
   return (
-    <Dialog
+    <>
+    <AppModal
       open={open}
-      onClose={(e, reason) => {
-        if (reason === "backdropClick") return;
-        onClose();
-      }}
-      disableEscapeKeyDown
-      maxWidth="sm"
-      fullWidth
-      slotProps={{ paper: { className: "ctm__paper" } }}>
-      <div className="ctm__header">
-        <div className="ctm__header-title">
-          {headerIcon[mode]}
-          <span>{headerTitle[mode]}</span>
-        </div>
-        <IconButton className="ctm__close" onClick={onClose} size="small">
-          <CloseIcon fontSize="small" />
-        </IconButton>
-      </div>
-
-      <DialogContent className="ctm__content">
+      onClose={onClose}
+      icon={headerIcon[mode]}
+      title={headerTitle[mode]}
+      maxWidth="sm">
         {checklistTypeLoading ? (
           <SkeletonLoader />
         ) : isView ? (
           <>
-            <div className="ctm__group">
-              <p className="ctm__group-label">Checklist Type Details</p>
-              <div className="ctm__field">
-                <div className="ctm__input-wrap ctm__input-wrap--disabled">
-                  <label className="ctm__label">Name</label>
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Checklist Type Details</p>
+              <div className="app-modal__field">
+                <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                  <label className="app-modal__label">Name</label>
                   <input
                     type="text"
                     value={selectedRow?.name ?? ""}
@@ -338,8 +322,8 @@ const ChecklistTypeModal = ({ open, onClose, selectedId = null }) => {
                   />
                 </div>
               </div>
-              <div className="ctm__field">
-                <label className="ctm__label ctm__label--static">Units</label>
+              <div className="app-modal__field">
+                <label className="app-modal__label ctm__label--static">Units</label>
                 <div className="ctm__ac ctm__ac--disabled">
                   <div className="ctm__ac-box">
                     <div className="ctm__ac-box-content">
@@ -365,33 +349,33 @@ const ChecklistTypeModal = ({ open, onClose, selectedId = null }) => {
               </div>
             </div>
 
-            <div className="ctm__footer">
+            <div className="app-modal__footer">
               <EditButton onClick={() => setMode("edit")} />
             </div>
           </>
         ) : (
           <form onSubmit={handleSubmit(onValidSubmit)} noValidate>
-            <div className="ctm__group">
-              <p className="ctm__group-label">Checklist Type Details</p>
-              <div className="ctm__field">
+            <div className="app-modal__group">
+              <p className="app-modal__group-label">Checklist Type Details</p>
+              <div className="app-modal__field">
                 <div
-                  className={`ctm__input-wrap${errors.name ? " ctm__input-wrap--error" : ""}`}>
-                  <label className="ctm__label">
+                  className={`app-modal__input-wrap${errors.name ? " app-modal__input-wrap--error" : ""}`}>
+                  <label className="app-modal__label">
                     Name
-                    <span className="ctm__required">*</span>
+                    <span className="app-modal__required">*</span>
                   </label>
                   <input type="text" {...register("name")} autoComplete="off" />
                 </div>
                 {errors.name && (
-                  <p className="ctm__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.name?.message}
                   </p>
                 )}
               </div>
 
-              <div className="ctm__field">
-                <label className="ctm__label ctm__label--static">Units</label>
+              <div className="app-modal__field">
+                <label className="app-modal__label ctm__label--static">Units</label>
                 <Controller
                   name="unit_ids"
                   control={control}
@@ -408,7 +392,7 @@ const ChecklistTypeModal = ({ open, onClose, selectedId = null }) => {
                   )}
                 />
                 {errors.unit_ids && (
-                  <p className="ctm__error">
+                  <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.unit_ids?.message}
                   </p>
@@ -416,7 +400,7 @@ const ChecklistTypeModal = ({ open, onClose, selectedId = null }) => {
               </div>
             </div>
 
-            <div className="ctm__footer">
+            <div className="app-modal__footer">
               {selectedId && (
                 <BackModalButton onClick={() => setMode("view")} />
               )}
@@ -434,7 +418,7 @@ const ChecklistTypeModal = ({ open, onClose, selectedId = null }) => {
             </div>
           </form>
         )}
-      </DialogContent>
+      </AppModal>
 
       <ConfirmDialog
         open={confirmOpen}
@@ -452,7 +436,7 @@ const ChecklistTypeModal = ({ open, onClose, selectedId = null }) => {
         }
         confirmVariant="success"
       />
-    </Dialog>
+    </>
   );
 };
 

@@ -2,12 +2,8 @@ import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import Dialog from "@mui/material/Dialog";
-import DialogContent from "@mui/material/DialogContent";
-import IconButton from "@mui/material/IconButton";
 import Switch from "@mui/material/Switch";
 import FormControlLabel from "@mui/material/FormControlLabel";
-import CloseIcon from "@mui/icons-material/Close";
 import DescriptionIcon from "@mui/icons-material/Description";
 import EditIcon from "@mui/icons-material/Edit";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
@@ -21,6 +17,7 @@ import {
 } from "../../features/api/guidelines/guidelinesApi";
 import { useGetChecklistsQuery } from "../../features/api/qa-checklist/qaChecklistApi";
 import GuidelineFileDialog from "./GuidelineFileDialog";
+import AppModal from "../../reusable-components/app-modal/AppModal";
 import "./GuidelinesModal.scss";
 import UniversalButton, {
   ConfirmButton,
@@ -38,18 +35,18 @@ const schema = yup.object({
 });
 
 const ViewField = ({ label, value }) => (
-  <div className="gm__field">
-    <div className="gm__input-wrap gm__input-wrap--disabled">
-      <label className="gm__label">{label}</label>
+  <div className="app-modal__field">
+    <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+      <label className="app-modal__label">{label}</label>
       <input type="text" value={value ?? "—"} disabled readOnly />
     </div>
   </div>
 );
 
 const ViewFieldWrap = ({ label, value }) => (
-  <div className="gm__field">
-    <div className="gm__input-wrap gm__input-wrap--disabled gm__input-wrap--wrap">
-      <label className="gm__label">{label}</label>
+  <div className="app-modal__field">
+    <div className="app-modal__input-wrap app-modal__input-wrap--disabled gm__input-wrap--wrap">
+      <label className="app-modal__label">{label}</label>
       <div className="gm__view-text">{value ?? "—"}</div>
     </div>
   </div>
@@ -82,11 +79,11 @@ const ChecklistMultiSelect = ({
   };
 
   return (
-    <div className="gm__field">
+    <div className="app-modal__field">
       <div
         className={`gm__multiselect${error ? " gm__multiselect--error" : ""}`}>
-        <label className="gm__label">
-          Checklists <span className="gm__required">*</span>
+        <label className="app-modal__label">
+          Checklists <span className="app-modal__required">*</span>
         </label>
         {options.length > 0 && (
           <div className="gm__multiselect-toolbar">
@@ -129,7 +126,7 @@ const ChecklistMultiSelect = ({
         </div>
       </div>
       {error && (
-        <p className="gm__error">
+        <p className="app-modal__error">
           <ReportProblemIcon />
           {error}
         </p>
@@ -256,9 +253,9 @@ const GuidelinesModal = ({ open, onClose, selectedRow = null }) => {
   };
 
   const headerIcon = {
-    add: <DescriptionIcon className="gm__header-icon" />,
-    view: <RemoveRedEyeIcon className="gm__header-icon" />,
-    edit: <EditIcon className="gm__header-icon" />,
+    add: <DescriptionIcon className="app-modal__header-icon" />,
+    view: <RemoveRedEyeIcon className="app-modal__header-icon" />,
+    edit: <EditIcon className="app-modal__header-icon" />,
   };
   const headerTitle = {
     add: "Add Guideline",
@@ -269,36 +266,22 @@ const GuidelinesModal = ({ open, onClose, selectedRow = null }) => {
 
   return (
     <>
-      <Dialog
+      <>
+      <AppModal
         open={open}
-        onClose={(e, reason) => {
-          if (reason === "backdropClick") return;
-          onClose();
-        }}
-        disableEscapeKeyDown
-        maxWidth="xs"
-        fullWidth
-        slotProps={{ paper: { className: "gm__paper" } }}>
-        <div className="gm__header">
-          <div className="gm__header-title">
-            {headerIcon[mode]}
-            <span>{headerTitle[mode]}</span>
-          </div>
-          <IconButton className="gm__close" onClick={onClose} size="small">
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </div>
-
-        <DialogContent className="gm__content">
+        onClose={onClose}
+        icon={headerIcon[mode]}
+        title={headerTitle[mode]}
+        maxWidth="xs">
           {isView ? (
             <>
-              <div className="gm__group">
-                <p className="gm__group-label">Guideline Details</p>
-                <div className="gm__stack">
+              <div className="app-modal__group">
+                <p className="app-modal__group-label">Guideline Details</p>
+                <div className="app-modal__stack">
                   <ViewField label="Title" value={rowData?.title} />
-                  <div className="gm__field">
-                    <div className="gm__input-wrap gm__input-wrap--disabled">
-                      <label className="gm__label">File</label>
+                  <div className="app-modal__field">
+                    <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
+                      <label className="app-modal__label">File</label>
                       {rowData?.file_url ? (
                         <button
                           type="button"
@@ -328,7 +311,7 @@ const GuidelinesModal = ({ open, onClose, selectedRow = null }) => {
                 </div>
               </div>
 
-              <div className="gm__footer">
+              <div className="app-modal__footer">
                 <UniversalButton
                   label="Edit"
                   icon={<EditIcon />}
@@ -339,25 +322,25 @@ const GuidelinesModal = ({ open, onClose, selectedRow = null }) => {
             </>
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
-              <div className="gm__group">
-                <p className="gm__group-label">Guideline Details</p>
-                <div className="gm__stack">
-                  <div className="gm__field">
+              <div className="app-modal__group">
+                <p className="app-modal__group-label">Guideline Details</p>
+                <div className="app-modal__stack">
+                  <div className="app-modal__field">
                     <Controller
                       name="title"
                       control={control}
                       render={({ field }) => (
                         <div
-                          className={`gm__input-wrap${errors.title ? " gm__input-wrap--error" : ""}`}>
-                          <label className="gm__label">
-                            Title <span className="gm__required">*</span>
+                          className={`app-modal__input-wrap${errors.title ? " app-modal__input-wrap--error" : ""}`}>
+                          <label className="app-modal__label">
+                            Title <span className="app-modal__required">*</span>
                           </label>
                           <input type="text" {...field} autoComplete="off" />
                         </div>
                       )}
                     />
                     {errors.title && (
-                      <p className="gm__error">
+                      <p className="app-modal__error">
                         <ReportProblemIcon />
                         {errors.title?.message}
                       </p>
@@ -380,13 +363,13 @@ const GuidelinesModal = ({ open, onClose, selectedRow = null }) => {
                     />
                   )}
 
-                  <div className="gm__field">
+                  <div className="app-modal__field">
                     <div
-                      className={`gm__input-wrap gm__input-wrap--file${fileError ? " gm__input-wrap--error" : ""}`}>
-                      <label className="gm__label">
+                      className={`app-modal__input-wrap gm__input-wrap--file${fileError ? " app-modal__input-wrap--error" : ""}`}>
+                      <label className="app-modal__label">
                         File{" "}
                         {mode === "add" && (
-                          <span className="gm__required">*</span>
+                          <span className="app-modal__required">*</span>
                         )}
                       </label>
                       <input
@@ -398,7 +381,7 @@ const GuidelinesModal = ({ open, onClose, selectedRow = null }) => {
                       />
                     </div>
                     {fileError && (
-                      <p className="gm__error">
+                      <p className="app-modal__error">
                         <ReportProblemIcon />
                         {fileError}
                       </p>
@@ -453,7 +436,7 @@ const GuidelinesModal = ({ open, onClose, selectedRow = null }) => {
                 </div>
               </div>
 
-              <div className="gm__footer">
+              <div className="app-modal__footer">
                 {selectedId && (
                   <UniversalButton
                     label="Back"
@@ -475,8 +458,8 @@ const GuidelinesModal = ({ open, onClose, selectedRow = null }) => {
               </div>
             </form>
           )}
-        </DialogContent>
-      </Dialog>
+        </AppModal>
+      </>
 
       <GuidelineFileDialog
         open={fileDialogOpen}

@@ -303,7 +303,7 @@
     position: relative;
 
     svg {
-      font-size: 20px;
+      font-size: calc(20px * var(--icon-scale, 1));
     }
   }
 
@@ -332,7 +332,7 @@
     flex-shrink: 0;
 
     &-icon {
-      font-size: 13px !important;
+      font-size: calc(13px * var(--icon-scale, 1)) !important;
     }
   }
 

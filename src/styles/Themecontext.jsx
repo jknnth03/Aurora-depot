@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect } from "react";
 import { initPalette } from "../utils/paletteUtils";
 import { initTextColors } from "../components/accountmenu/TextColorPickerDialog";
+import { initDisplaySize } from "../utils/displaySize";
 
 const ThemeContext = createContext();
 
@@ -24,6 +25,7 @@ export const ThemeProvider = ({ children }) => {
   useEffect(() => {
     initPalette();
     initTextColors();
+    initDisplaySize();
   }, []);
 
   const toggleTheme = () => setIsDark((p) => !p);

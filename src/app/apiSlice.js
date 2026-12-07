@@ -2,7 +2,27 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 export const apiSlice = createApi({
   reducerPath: "api",
-  tagTypes: ["Users", "OneCharging", "Role", "Location"],
+  tagTypes: [
+    "Area",
+    "AreaChecklist",
+    "AreaChecklistScore",
+    "AreaChecklistWeeklyRecord",
+    "Checklist",
+    "ChecklistType",
+    "Guideline",
+    "LateGraceDaySetting",
+    "Location",
+    "MyChecklist",
+    "MyChecklistScore",
+    "MyChecklistWeeklyRecord",
+    "OneCharging",
+    "OneUser",
+    "Permissions",
+    "Role",
+    "ScoreGrading",
+    "Unit",
+    "Users",
+  ],
   keepUnusedDataFor: 0,
   refetchOnMountOrArgChange: true,
   baseQuery: fetchBaseQuery({

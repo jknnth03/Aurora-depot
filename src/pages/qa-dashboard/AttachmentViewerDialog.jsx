@@ -6,27 +6,12 @@ import CircularProgress from "@mui/material/CircularProgress";
 import CloseIcon from "@mui/icons-material/Close";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import DownloadIcon from "@mui/icons-material/Download";
-import DownloadingIcon from "@mui/icons-material/Downloading";
 import BrokenImageIcon from "@mui/icons-material/BrokenImage";
 import "./AttachmentViewerDialog.scss";
-
-const downloadFile = async (url, filename) => {
-  const response = await fetch(url, { mode: "cors" });
-  const blob = await response.blob();
-  const objectUrl = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = objectUrl;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(objectUrl);
-};
 
 const AttachmentViewerDialog = ({ open, onClose, attachment }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
-  const [isDownloading, setIsDownloading] = useState(false);
 
   const url = attachment?.url ?? null;
   const urlFilename = url ? url.split("/").pop().split("?")[0] : null;
@@ -59,7 +44,7 @@ const AttachmentViewerDialog = ({ open, onClose, attachment }) => {
       onClose={onClose}
       maxWidth="md"
       fullWidth
-      PaperProps={{ className: "avd__paper" }}>
+      slotProps={{ paper: { className: "avd__paper" } }}>
       <div className="avd__header">
         <div className="avd__header-left">
           <span className="avd__header-iconwrap">
@@ -74,13 +59,8 @@ const AttachmentViewerDialog = ({ open, onClose, attachment }) => {
             <IconButton
               size="small"
               className="avd__download"
-              onClick={handleDownload}
-              disabled={isDownloading}>
-              {isDownloading ? (
-                <DownloadingIcon fontSize="small" />
-              ) : (
-                <DownloadIcon fontSize="small" />
-              )}
+              onClick={handleDownload}>
+              <DownloadIcon fontSize="small" />
             </IconButton>
           )}
           <IconButton size="small" className="avd__close" onClick={onClose}>

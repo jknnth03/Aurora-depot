@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useMemo } from "react";
+import { useRef, useState, useEffect, useMemo, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -602,7 +602,7 @@ const QAAnswerForm = ({
   );
 
   const [attachments, setAttachments] = useState({});
-  const [attachmentUrls, setAttachmentUrls] = useState(() =>
+  const [attachmentUrls] = useState(() =>
     buildAttachmentUrlMap(flattenedItems, weeklyRecordData),
   );
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -845,7 +845,7 @@ const QAAnswerForm = ({
       setPendingFormData(null);
       onSaved?.();
       onClose();
-    } catch (err) {
+    } catch {
       setConfirmOpen(false);
     } finally {
       setActiveAction(null);
@@ -889,7 +889,7 @@ const QAAnswerForm = ({
       setDraftConfirmOpen(false);
       onSaved?.();
       onClose();
-    } catch (err) {
+    } catch {
       setDraftConfirmOpen(false);
     } finally {
       setActiveAction(null);
@@ -1477,7 +1477,7 @@ const QAAnswerForm = ({
         onClose={() => setRefuseConfirmOpen(false)}
         maxWidth="xs"
         fullWidth
-        PaperProps={{ className: "qam__confirm-paper" }}>
+        slotProps={{ paper: { className: "qam__confirm-paper" } }}>
         <div className="qam__confirm-body">
           <WarningAmberIcon className="qam__confirm-icon" />
           <p className="qam__confirm-title">Refuse to Sign?</p>
@@ -1605,6 +1605,21 @@ const QAAnswerModal = ({
     setGuidelineMenuAnchor(e.currentTarget);
   };
 
+  // Track the header height so the section nav can stick right below it
+  const headerObserverRef = useRef(null);
+  const headerRef = useCallback((node) => {
+    headerObserverRef.current?.disconnect();
+    headerObserverRef.current = null;
+    if (!node?.parentElement) return;
+    const paper = node.parentElement;
+    const update = () =>
+      paper.style.setProperty("--qam-header-h", `${node.offsetHeight}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    headerObserverRef.current = observer;
+  }, []);
+
   const handleGuidelineMenuClose = () => setGuidelineMenuAnchor(null);
 
   const handleSelectGuideline = (guideline) => {
@@ -1618,14 +1633,14 @@ const QAAnswerModal = ({
       <Dialog
         open={open}
         onClose={(e, reason) => {
-          if (reason === "backdropClick") return;
+          // MUI v9 dropped disableEscapeKeyDown, so Esc is blocked here
+          if (reason === "backdropClick" || reason === "escapeKeyDown") return;
           onClose();
         }}
-        disableEscapeKeyDown
         maxWidth="lg"
         fullWidth
         slotProps={{ paper: { className: "qam__paper" } }}>
-        <div className="qam__header">
+        <div className="qam__header" ref={headerRef}>
           <div className="qam__header-top">
             <div className="qam__header-title">
               {viewOnly ? (

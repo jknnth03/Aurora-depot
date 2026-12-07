@@ -141,7 +141,10 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    position: relative;
+    // Stays visible below the sticky header while the checklist scrolls
+    position: sticky;
+    top: var(--qam-header-h, 0px);
+    z-index: 9;
     background: $bg-main;
     border: 1.5px solid $primary-main;
     border-radius: 10px;

@@ -4,7 +4,7 @@ import Tooltip from "@mui/material/Tooltip";
 import MoveDownIcon from "@mui/icons-material/MoveDown";
 import NotificationsIcon from "@mui/icons-material/Notifications";
 import MoveUpIcon from "@mui/icons-material/MoveUp";
-import Breadcrumbs from "../breadcrumbs/Breadcrumbs.jsx";
+import Breadcrumbs from "../breadcrumbs/BreadCrumbs.jsx";
 import "./Appbar.scss";
 
 const Appbar = ({

@@ -18,7 +18,7 @@ const UnitsDialog = ({ open, onClose, units = [] }) => {
       onClose={onClose}
       maxWidth="xs"
       fullWidth
-      PaperProps={{ className: "dd__paper" }}>
+      slotProps={{ paper: { className: "dd__paper" } }}>
       <div className="dd__header">
         <div className="dd__header-title">
           <RemoveRedEyeIcon className="dd__header-icon" />
