@@ -1523,12 +1523,6 @@ const QAAnswerModal = ({
   viewOnly = false,
   weeklyRecordId,
 }) => {
-  const { data: scoreGradingData, isFetching: isScoreGradingFetching } =
-    useGetScoreGradingsQuery(undefined, {
-      skip: !open,
-      refetchOnMountOrArgChange: true,
-    });
-
   const {
     currentData: fetchedWeeklyRecordData,
     isFetching: isWeeklyRecordFetching,
@@ -1542,16 +1536,40 @@ const QAAnswerModal = ({
 
   const weeklyRecordData = weeklyRecordId ? fetchedWeeklyRecordData : undefined;
 
+  // An answered week keeps the score gradings it was answered with, so a
+  // later change in Score Grading doesn't change how it looks.
+  const recordScoreGradingOptions = (
+    weeklyRecordData?.data ?? weeklyRecordData
+  )?.score_grading_options;
+  const hasRecordScoreGradings =
+    Array.isArray(recordScoreGradingOptions) &&
+    recordScoreGradingOptions.length > 0;
+
+  // Current score gradings are only needed for a new week, or an old
+  // record saved before the backend started returning its own options.
+  const needsCurrentScoreGradings =
+    !weeklyRecordId || (!!weeklyRecordData && !hasRecordScoreGradings);
+
+  const { data: scoreGradingData, isFetching: isScoreGradingFetching } =
+    useGetScoreGradingsQuery(undefined, {
+      skip: !open || !needsCurrentScoreGradings,
+      refetchOnMountOrArgChange: true,
+    });
+
   const { data: guidelinesData } = useGetGuidelinesQuery(
     { status: "active", per_page: 100 },
     { skip: !open },
   );
 
-  const rawScoreGradingOptions = Array.isArray(scoreGradingData?.data?.data)
-    ? scoreGradingData.data.data
-    : Array.isArray(scoreGradingData?.data)
-      ? scoreGradingData.data
-      : [];
+  const rawScoreGradingOptions = hasRecordScoreGradings
+    ? recordScoreGradingOptions
+    : !needsCurrentScoreGradings
+      ? []
+      : Array.isArray(scoreGradingData?.data?.data)
+        ? scoreGradingData.data.data
+        : Array.isArray(scoreGradingData?.data)
+          ? scoreGradingData.data
+          : [];
 
   const scoreGradingOptions = [...rawScoreGradingOptions].sort(
     (a, b) => (a.layer ?? 0) - (b.layer ?? 0),

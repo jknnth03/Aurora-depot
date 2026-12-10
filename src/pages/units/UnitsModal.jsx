@@ -239,6 +239,7 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
           <>
             <div className="app-modal__group">
               <p className="app-modal__group-label">Unit Details</p>
+              <div className="app-modal__stack">
               <div className="app-modal__field">
                 <div className="app-modal__input-wrap app-modal__input-wrap--disabled">
                   <label className="app-modal__label">Unit Code</label>
@@ -286,6 +287,7 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
                   )}
                 </div>
               </div>
+              </div>
             </div>
 
             <div className="app-modal__footer">
@@ -297,6 +299,7 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
             <div className="app-modal__group">
               <p className="app-modal__group-label">Unit Details</p>
 
+              <div className="app-modal__stack">
               <div className="app-modal__field">
                 <div
                   className={`app-modal__input-wrap${errors.code ? " app-modal__input-wrap--error" : ""}`}>
@@ -416,6 +419,7 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
                     {errors.area_ids?.message}
                   </p>
                 )}
+              </div>
               </div>
             </div>
 

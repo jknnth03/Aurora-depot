@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -6,6 +6,8 @@ import GradeIcon from "@mui/icons-material/Grade";
 import EditIcon from "@mui/icons-material/Edit";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import ReportProblemIcon from "@mui/icons-material/ReportProblem";
+import Checkbox from "@mui/material/Checkbox";
+import FormControlLabel from "@mui/material/FormControlLabel";
 import {
   SaveButton,
   EditButton,
@@ -13,6 +15,7 @@ import {
 } from "../../reusable-components/universal-buttons/UniversalButtons";
 import {
   useGetScoreGradingQuery,
+  useGetScoreGradingsQuery,
   useCreateScoreGradingMutation,
   useUpdateScoreGradingMutation,
 } from "../../features/api/score-grading/scoreGradingApi";
@@ -20,19 +23,48 @@ import ConfirmDialog from "../../reusable-components/confirm-dialog/ConfirmDialo
 import AppModal from "../../reusable-components/app-modal/AppModal";
 import "./ScoreGradingModal.scss";
 
-const schema = yup.object({
-  percentage: yup
-    .number()
-    .typeError("Percentage is required.")
-    .min(0, "Percentage must be at least 0.")
-    .max(100, "Percentage must not exceed 100.")
-    .required("Percentage is required."),
-  layer: yup
-    .number()
-    .typeError("Layer is required.")
-    .required("Layer is required."),
-  description: yup.string().nullable(),
-});
+const toNum = (v) => (v === "" || v == null ? null : Number(v));
+
+// prev / next are the layers just below and above this one, so the
+// percentage has to stay between them (e.g. Layer 1 must be below Layer 2).
+const buildSchema = ({ prev, next, allowDecimals }) =>
+  yup.object({
+    percentage: yup
+      .number()
+      .typeError("Percentage is required.")
+      .min(0, "Percentage must be at least 0.")
+      .max(100, "Percentage must not exceed 100.")
+      .required("Percentage is required.")
+      .test(
+        "whole-number",
+        'Whole numbers only. Tick "Allow decimals" to use decimals.',
+        (value) => allowDecimals || value == null || Number.isInteger(value),
+      )
+      .test(
+        "two-decimals",
+        "Percentage can have at most 2 decimal places.",
+        (value) => value == null || /^\d+(\.\d{1,2})?$/.test(String(value)),
+      )
+      .test("layer-range", "", function (value) {
+        if (value == null) return true;
+        if (prev && value <= prev.percentage) {
+          return this.createError({
+            message: `Percentage must be higher than ${prev.percentage}% (Layer ${prev.layer}).`,
+          });
+        }
+        if (next && value >= next.percentage) {
+          return this.createError({
+            message: `Percentage must be lower than ${next.percentage}% (Layer ${next.layer}).`,
+          });
+        }
+        return true;
+      }),
+    layer: yup
+      .number()
+      .typeError("Layer is required.")
+      .required("Layer is required."),
+    description: yup.string().nullable(),
+  });
 
 const clampPercentageInput = (e) => {
   const raw = e.target.value;
@@ -81,19 +113,71 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
       skip: !selectedId || !open,
     });
 
+  // Full list (not the table's page/search) so every layer is compared
+  const { data: allGradingsData } = useGetScoreGradingsQuery(
+    { page: 1, per_page: 100 },
+    { skip: !open },
+  );
+
+  const [allowDecimals, setAllowDecimals] = useState(false);
+
+  // The resolver reads the latest range from this ref on every validation
+  const rangeRef = useRef({ prev: null, next: null, allowDecimals: false });
+
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    watch,
+    trigger,
+    formState: { errors, isSubmitted },
   } = useForm({
-    resolver: yupResolver(schema),
+    resolver: (values, context, options) =>
+      yupResolver(buildSchema(rangeRef.current))(values, context, options),
     defaultValues: {
       percentage: "",
       layer: "",
       description: "",
     },
   });
+
+  const layerValue = toNum(watch("layer"));
+
+  const { prev, next } = useMemo(() => {
+    if (layerValue == null || Number.isNaN(layerValue)) {
+      return { prev: null, next: null };
+    }
+    const rows = (allGradingsData?.data?.data ?? [])
+      .filter((row) => row.id !== selectedId)
+      .map((row) => ({
+        layer: Number(row.layer),
+        percentage: Number(row.percentage),
+      }));
+    const below = rows
+      .filter((row) => row.layer < layerValue)
+      .sort((a, b) => b.layer - a.layer);
+    const above = rows
+      .filter((row) => row.layer > layerValue)
+      .sort((a, b) => a.layer - b.layer);
+    return { prev: below[0] ?? null, next: above[0] ?? null };
+  }, [allGradingsData, selectedId, layerValue]);
+
+  rangeRef.current = { prev, next, allowDecimals };
+
+  const rangeHint =
+    prev && next
+      ? `Allowed: higher than ${prev.percentage}% and lower than ${next.percentage}%`
+      : prev
+        ? `Allowed: higher than ${prev.percentage}% up to 100%`
+        : next
+          ? `Allowed: 0% up to lower than ${next.percentage}%`
+          : null;
+
+  const handleAllowDecimals = (e) => {
+    setAllowDecimals(e.target.checked);
+    rangeRef.current = { ...rangeRef.current, allowDecimals: e.target.checked };
+    if (isSubmitted) trigger("percentage");
+  };
 
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [pendingFormData, setPendingFormData] = useState(null);
@@ -103,6 +187,7 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
     if (!selectedId) {
       setMode("add");
       setSelectedRow(null);
+      setAllowDecimals(false);
       reset({ percentage: "", layer: "", description: "" });
     } else {
       setMode("view");
@@ -113,6 +198,10 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
     if (open && selectedId && scoreGradingData) {
       const data = scoreGradingData?.data ?? null;
       setSelectedRow(data);
+      // Start ticked if the saved value already has decimals (e.g. 59.50)
+      setAllowDecimals(
+        data?.percentage != null && !Number.isInteger(Number(data.percentage)),
+      );
       reset({
         percentage: data?.percentage ?? "",
         layer: data?.layer ?? "",
@@ -244,7 +333,7 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
                   </label>
                   <input
                     type="number"
-                    step="0.01"
+                    step={allowDecimals ? "0.01" : "1"}
                     min="0"
                     max="100"
                     {...register("percentage", {
@@ -254,24 +343,47 @@ const ScoreGradingModal = ({ open, onClose, selectedId = null }) => {
                     onPaste={(e) => {
                       const pasted = e.clipboardData.getData("text");
                       const num = Number(pasted);
-                      if (Number.isNaN(num) || num < 0 || num > 100) {
+                      if (
+                        Number.isNaN(num) ||
+                        num < 0 ||
+                        num > 100 ||
+                        (!allowDecimals && !Number.isInteger(num))
+                      ) {
                         e.preventDefault();
                       }
                     }}
                     onKeyDown={(e) => {
-                      if (e.key === "-" || e.key === "e" || e.key === "+") {
+                      if (
+                        e.key === "-" ||
+                        e.key === "e" ||
+                        e.key === "+" ||
+                        (!allowDecimals && (e.key === "." || e.key === ","))
+                      ) {
                         e.preventDefault();
                       }
                     }}
                     autoComplete="off"
                   />
                 </div>
-                {errors.percentage && (
+                {errors.percentage ? (
                   <p className="app-modal__error">
                     <ReportProblemIcon />
                     {errors.percentage?.message}
                   </p>
+                ) : (
+                  rangeHint && <p className="sgm__hint">{rangeHint}</p>
                 )}
+                <FormControlLabel
+                  className="sgm__checkbox-row"
+                  control={
+                    <Checkbox
+                      size="small"
+                      checked={allowDecimals}
+                      onChange={handleAllowDecimals}
+                    />
+                  }
+                  label="Allow decimals"
+                />
               </div>
 
               <div className="app-modal__field" style={{ marginTop: 12 }}>
