@@ -1571,9 +1571,39 @@ const QAAnswerModal = ({
           ? scoreGradingData.data
           : [];
 
-  const scoreGradingOptions = [...rawScoreGradingOptions].sort(
-    (a, b) => (a.layer ?? 0) - (b.layer ?? 0),
+  // Each saved answer keeps the percentage it was graded with. Use that for
+  // its score grading, so an answered week still shows (and totals) the old
+  // value even if the backend sends the current score gradings.
+  const savedGradings = new Map();
+  (weeklyRecordData?.data ?? weeklyRecordData)?.sections?.forEach((section) =>
+    section?.questions?.forEach((question) => {
+      const answers = question?.answers;
+      if (!answers) return;
+      const list =
+        answers.score_grading_id !== undefined
+          ? [answers]
+          : Object.values(answers);
+      list.forEach((answer) => {
+        if (answer?.score_grading_id != null && answer?.percentage != null) {
+          savedGradings.set(String(answer.score_grading_id), answer);
+        }
+      });
+    }),
   );
+
+  const scoreGradingOptions = rawScoreGradingOptions
+    .map((option) => {
+      const saved = savedGradings.get(String(option.id));
+      return saved
+        ? {
+            ...option,
+            percentage: saved.percentage,
+            layer: saved.layer ?? option.layer,
+            description: saved.description ?? option.description,
+          }
+        : option;
+    })
+    .sort((a, b) => (a.layer ?? 0) - (b.layer ?? 0));
 
   const showLoading =
     (weeklyRecordId ? isWeeklyRecordFetching : false) || isScoreGradingFetching;
