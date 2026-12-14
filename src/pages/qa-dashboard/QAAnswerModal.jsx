@@ -560,7 +560,8 @@ const QAAnswerForm = ({
 
   const getScoreLabel = (option) => {
     const num = Number(option.percentage);
-    return Number.isFinite(num) ? String(Math.round(num)) : option.id;
+    // Up to 2 decimals without trailing zeros: 59.90 -> "59.9", 60.00 -> "60"
+    return Number.isFinite(num) ? String(Number(num.toFixed(2))) : option.id;
   };
 
   const getScoreColor = (option) => {
