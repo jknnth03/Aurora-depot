@@ -201,7 +201,7 @@ $modal-small-font-size: 0.68rem;
     }
 
     &--disabled {
-      background: rgba($primary-main, 0.03) !important;
+      background: color-mix(in srgb, $primary-main 3%, transparent) !important;
       border-color: $border-color !important;
       cursor: default;
       pointer-events: none;
@@ -426,7 +426,7 @@ $modal-small-font-size: 0.68rem;
     transition: background 0.12s;
 
     &:hover {
-      background: rgba($primary-main, 0.06);
+      background: color-mix(in srgb, $primary-main 6%, transparent);
     }
 
     &--selected {
@@ -480,7 +480,7 @@ $modal-small-font-size: 0.68rem;
 
       &.Mui-focused,
       &:hover {
-        background: rgba($primary-main, 0.06) !important;
+        background: color-mix(in srgb, $primary-main 6%, transparent) !important;
 
         [data-theme="dark"] & {
           background: rgba($secondary-main, 0.08) !important;
@@ -488,7 +488,7 @@ $modal-small-font-size: 0.68rem;
       }
 
       &[aria-selected="true"] {
-        background: rgba($primary-main, 0.1) !important;
+        background: color-mix(in srgb, $primary-main 10%, transparent) !important;
         color: $primary-main;
 
         [data-theme="dark"] & {

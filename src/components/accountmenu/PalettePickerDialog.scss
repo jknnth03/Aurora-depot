@@ -67,7 +67,7 @@
   color: var(--nav-icon) !important;
 
   &:hover {
-    background: rgba($primary-main, 0.08) !important;
+    background: color-mix(in srgb, $primary-main 8%, transparent) !important;
     color: $primary-main !important;
   }
 }

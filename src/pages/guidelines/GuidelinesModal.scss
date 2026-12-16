@@ -32,7 +32,7 @@
     }
 
     &--disabled {
-      background: rgba($primary-main, 0.03) !important;
+      background: color-mix(in srgb, $primary-main 3%, transparent) !important;
       border-color: $border-color !important;
       cursor: default;
 
@@ -82,13 +82,13 @@
           font-size: 0.72rem;
           font-family: "Poppins", sans-serif;
           font-weight: 500;
-          background: rgba($primary-main, 0.08);
+          background: color-mix(in srgb, $primary-main 8%, transparent);
           color: $primary-main;
           cursor: pointer;
           transition: background 0.15s;
 
           &:hover {
-            background: rgba($primary-main, 0.14);
+            background: color-mix(in srgb, $primary-main 14%, transparent);
           }
 
           [data-theme="dark"] & {
@@ -268,7 +268,7 @@
     }
 
     &::-webkit-scrollbar-thumb {
-      background: rgba($primary-main, 0.2);
+      background: color-mix(in srgb, $primary-main 20%, transparent);
       border-radius: 4px;
     }
   }
@@ -296,7 +296,7 @@
     font-family: "Poppins", sans-serif;
 
     &:hover {
-      background: rgba($primary-main, 0.05);
+      background: color-mix(in srgb, $primary-main 5%, transparent);
 
       [data-theme="dark"] & {
         background: rgba($secondary-main, 0.07);
@@ -304,7 +304,7 @@
     }
 
     &--selected {
-      background: rgba($primary-main, 0.07);
+      background: color-mix(in srgb, $primary-main 7%, transparent);
 
       [data-theme="dark"] & {
         background: rgba($secondary-main, 0.1);

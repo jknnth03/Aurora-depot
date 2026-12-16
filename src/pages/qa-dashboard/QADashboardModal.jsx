@@ -228,6 +228,8 @@ const SkeletonRows = ({ count }) =>
 const QADashboardModal = ({
   open,
   checklistData,
+  month,
+  year,
   onClose,
   onRefetch,
   isLoading = false,
@@ -298,6 +300,8 @@ const QADashboardModal = ({
       await skipChecklist({
         id: checklistId,
         week: skippingWeek,
+        month,
+        year,
         reason: skipReason.trim(),
       }).unwrap();
 
@@ -336,7 +340,7 @@ const QADashboardModal = ({
           paper: { className: "qdm__paper", sx: { maxWidth: 900 } },
         }}>
         <DialogTitle className="qdm__title">
-          {checklistData?.checklist?.name} — {checklistData?.store?.name} (
+          {checklistData?.checklist?.name} — {checklistData?.area?.name ?? "—"} (
           {monthLabel})
         </DialogTitle>
 
@@ -446,6 +450,8 @@ const QADashboardModal = ({
         checklistId={checklistId}
         checklistDetail={checklistData}
         week={answeringWeek}
+        month={month}
+        year={year}
         weeklyRecordId={answeringWeeklyRecordId}
       />
 
@@ -456,6 +462,8 @@ const QADashboardModal = ({
         checklistId={checklistId}
         checklistDetail={checklistData}
         week={checklistViewData?.week}
+        month={month}
+        year={year}
         viewOnly
         weeklyRecordId={checklistViewData?.weeklyRecordId}
       />

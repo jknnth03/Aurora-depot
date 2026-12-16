@@ -689,80 +689,79 @@ const SectionCard = ({
   );
 };
 
+// Loading state: same labels and boxes as the form, only the values shimmer
+const SkeletonBar = ({ width }) => (
+  <Skeleton
+    className="qcm__skeleton"
+    variant="rounded"
+    animation="wave"
+    width={width}
+    height={12}
+  />
+);
+
+const SkeletonField = ({ label, width, className = "" }) => (
+  <div className={`qcm__field ${className}`}>
+    <div className="qcm__input-wrap qcm__input-wrap--loading">
+      <span className="qcm__label">{label}</span>
+      <SkeletonBar width={width} />
+    </div>
+  </div>
+);
+
+const DetailsSkeleton = () => (
+  <>
+    <SkeletonField label="Name" width="45%" />
+    <div className="qcm__field">
+      <span className="qcm__label qcm__label--static">Checklist Type</span>
+      <div className="qcm__ac qcm__ac--disabled">
+        <div className="qcm__ac-box">
+          <SkeletonBar width="30%" />
+        </div>
+      </div>
+    </div>
+  </>
+);
+
 const SectionCardSkeleton = () => (
   <div className="qcm__section-card">
     <div className="qcm__section-header">
-      <Skeleton
-        className="qcm__skeleton"
-        variant="circular"
-        width={20}
-        height={20}
-      />
-      <Skeleton
-        className="qcm__skeleton"
-        variant="text"
-        width={100}
-        height={24}
-        sx={{ ml: 1 }}
-      />
+      <DragIndicatorIcon className="qcm__drag-handle" fontSize="small" />
+      <span className="qcm__section-label">Section 1</span>
     </div>
-    <div className="qcm__field">
-      <Skeleton
-        className="qcm__skeleton"
-        variant="text"
-        width={60}
-        height={16}
-      />
-      <Skeleton className="qcm__skeleton" variant="rounded" height={40} />
-    </div>
+    <SkeletonField label="Title" width="50%" />
     <div className="qcm__field-row qcm__field-row--percentages">
-      {[0, 1, 2].map((item) => (
-        <div key={item} className="qcm__field qcm__field--percentage">
-          <Skeleton
-            className="qcm__skeleton"
-            variant="text"
-            width={80}
-            height={16}
-          />
-          <Skeleton className="qcm__skeleton" variant="rounded" height={40} />
-        </div>
+      {CATEGORIES.map(({ key, label }) => (
+        <SkeletonField
+          key={key}
+          label={`${label} (%)`}
+          width="40%"
+          className="qcm__field--percentage"
+        />
       ))}
     </div>
     <div className="qcm__question-card">
-      <Skeleton
-        className="qcm__skeleton"
-        variant="text"
-        width={40}
-        height={20}
-      />
-      <Skeleton
-        className="qcm__skeleton"
-        variant="text"
-        width={60}
-        height={16}
-        sx={{ mt: 1 }}
-      />
-      <Skeleton className="qcm__skeleton" variant="rounded" height={40} />
-      <div className="qcm__checkbox-row">
-        <Skeleton
-          className="qcm__skeleton"
-          variant="rounded"
-          width={90}
-          height={28}
-        />
-        <Skeleton
-          className="qcm__skeleton"
-          variant="rounded"
-          width={90}
-          height={28}
-        />
-        <Skeleton
-          className="qcm__skeleton"
-          variant="rounded"
-          width={90}
-          height={28}
-        />
+      <div className="qcm__question-header">
+        <span className="qcm__question-label">Q1</span>
       </div>
+      <SkeletonField label="Question" width="65%" />
+      <div className="qcm__checkbox-row">
+        {CATEGORIES.map(({ key, label }) => (
+          <FormControlLabel
+            key={key}
+            control={<Checkbox checked={false} disabled size="small" />}
+            label={label}
+          />
+        ))}
+      </div>
+    </div>
+    <div className="qcm__category-totals">
+      {[...CATEGORIES.map(({ label }) => label), "Total"].map((label) => (
+        <div key={label} className="qcm__category-total qcm__category-total--loading">
+          <span className="qcm__category-total-label">{label}</span>
+          <SkeletonBar width="70%" />
+        </div>
+      ))}
     </div>
   </div>
 );
@@ -891,10 +890,7 @@ const QAChecklistModal = ({ open, onClose, selectedChecklist = null }) => {
       setPendingFormData(null);
       onClose();
     } catch (err) {
-      window.__snackbar__?.enqueueSnackbar(
-        err?.data?.message || "Failed to save checklist.",
-        { variant: "error" },
-      );
+      console.error("Save failed:", err);
       setConfirmOpen(false);
     }
   };
@@ -947,34 +943,7 @@ const QAChecklistModal = ({ open, onClose, selectedChecklist = null }) => {
           <div className="qcm__group">
             <p className="qcm__group-label">Checklist Details</p>
             {isDetailLoading ? (
-              <>
-                <div className="qcm__field">
-                  <Skeleton
-                    className="qcm__skeleton"
-                    variant="text"
-                    width={80}
-                    height={16}
-                  />
-                  <Skeleton
-                    className="qcm__skeleton"
-                    variant="rounded"
-                    height={40}
-                  />
-                </div>
-                <div className="qcm__field">
-                  <Skeleton
-                    className="qcm__skeleton"
-                    variant="text"
-                    width={110}
-                    height={16}
-                  />
-                  <Skeleton
-                    className="qcm__skeleton"
-                    variant="rounded"
-                    height={40}
-                  />
-                </div>
-              </>
+              <DetailsSkeleton />
             ) : (
               <>
                 <div className="qcm__field">
@@ -1034,10 +1003,7 @@ const QAChecklistModal = ({ open, onClose, selectedChecklist = null }) => {
           <div className="qcm__group qcm__group--last">
             <p className="qcm__group-label">Sections</p>
             {isDetailLoading ? (
-              <>
-                <SectionCardSkeleton />
-                <SectionCardSkeleton />
-              </>
+              <SectionCardSkeleton />
             ) : (
               <>
                 {sectionFields.map((s, sIndex) => (
@@ -1087,7 +1053,16 @@ const QAChecklistModal = ({ open, onClose, selectedChecklist = null }) => {
         </form>
       </DialogContent>
 
-      {!isDetailLoading && (
+      {isDetailLoading ? (
+        <div className="qcm__footer">
+          <Skeleton
+            className="qcm__skeleton"
+            variant="rounded"
+            animation="wave"
+            width={82}
+          />
+        </div>
+      ) : (
         <div className="qcm__footer">
           {isView ? (
             <EditButton onClick={() => setMode("edit")} />

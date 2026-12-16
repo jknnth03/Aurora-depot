@@ -109,7 +109,7 @@
     border-radius: 11px;
     font-size: 0.7rem;
     font-weight: 500;
-    background: rgba($primary-main, 0.1);
+    background: color-mix(in srgb, $primary-main 10%, transparent);
     color: $primary-main;
     flex-shrink: 0;
   }

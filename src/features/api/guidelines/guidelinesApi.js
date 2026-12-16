@@ -51,14 +51,6 @@ const extendedApi = apiSlice.injectEndpoints({
             ]
           : [{ type: "Guideline", id: "LIST" }],
     }),
-
-    getGuideline: builder.query({
-      query: (id) => ({
-        url: `guidelines/${id}`,
-        method: "GET",
-      }),
-      providesTags: (result, error, id) => [{ type: "Guideline", id }],
-    }),
   }),
 });
 
@@ -67,5 +59,4 @@ export const {
   useUpdateGuidelineMutation,
   useArchiveGuidelineMutation,
   useGetGuidelinesQuery,
-  useGetGuidelineQuery,
 } = extendedApi;

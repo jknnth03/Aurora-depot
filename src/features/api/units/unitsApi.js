@@ -25,19 +25,8 @@ const extendedApi = apiSlice.injectEndpoints({
 
     toggleArchiveUnit: builder.mutation({
       query: (id) => ({
-        url: `units/${id}/archive`,
+        url: `units/${id}/toggle-archive`,
         method: "PATCH",
-      }),
-      invalidatesTags: (result, error, id) => [
-        { type: "Unit", id: "LIST" },
-        { type: "Unit", id },
-      ],
-    }),
-
-    deleteUnit: builder.mutation({
-      query: (id) => ({
-        url: `units/${id}`,
-        method: "DELETE",
       }),
       invalidatesTags: (result, error, id) => [
         { type: "Unit", id: "LIST" },
@@ -77,7 +66,6 @@ export const {
   useCreateUnitMutation,
   useUpdateUnitMutation,
   useToggleArchiveUnitMutation,
-  useDeleteUnitMutation,
   useGetUnitsQuery,
   useGetUnitQuery,
 } = extendedApi;

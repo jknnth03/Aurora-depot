@@ -10,13 +10,12 @@ export const getDerivedChecklistStatus = (weeks = []) => {
   const completedCount = weeks.filter((w) => w.status === "completed").length;
   const skippedCount = weeks.filter((w) => w.status === "skipped").length;
   const backloggedCount = weeks.filter((w) => w.status === "backlogged").length;
-  const notStartedCount = weeks.filter(
-    (w) => w.status === "not_started",
-  ).length;
+  const draftCount = weeks.filter((w) => w.status === "in_progress").length;
+  const doneCount = completedCount + skippedCount + backloggedCount;
 
-  if (completedCount === 0 && skippedCount === 0 && backloggedCount === 0)
-    return "Pending";
-  if (notStartedCount === 0) return "Completed";
+  if (doneCount === 0 && draftCount === 0) return "Pending";
+  // A week saved as draft is not done yet
+  if (doneCount === weeks.length) return "Completed";
   return "On Going";
 };
 

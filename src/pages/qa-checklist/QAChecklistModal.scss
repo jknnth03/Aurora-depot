@@ -200,6 +200,11 @@
       }
     }
 
+    // Same height as a text input while its value is loading
+    &--loading {
+      min-height: 42px;
+    }
+
     &--textarea {
       align-items: flex-start;
       padding: 12px;
@@ -278,7 +283,7 @@
     border-radius: 10px;
     padding: 14px;
     margin-bottom: 14px;
-    background: rgba($primary-main, 0.02);
+    background: color-mix(in srgb, $primary-main 2%, transparent);
 
     [data-theme="dark"] & {
       background: rgba(255, 255, 255, 0.02);
@@ -448,10 +453,16 @@
       border-color 0.2s,
       background-color 0.2s;
 
+    &--loading {
+      color: $text-muted;
+      border-color: $border-color;
+      gap: 6px;
+    }
+
     &--pending {
       color: $primary-main;
-      border-color: rgba($primary-main, 0.45);
-      background: rgba($primary-main, 0.04);
+      border-color: color-mix(in srgb, $primary-main 45%, transparent);
+      background: color-mix(in srgb, $primary-main 4%, transparent);
 
       [data-theme="dark"] & {
         color: $secondary-main;
@@ -549,7 +560,7 @@
     }
 
     &--disabled {
-      background: rgba($primary-main, 0.03) !important;
+      background: color-mix(in srgb, $primary-main 3%, transparent) !important;
       border-color: $border-color !important;
       cursor: default;
       pointer-events: none;
@@ -676,14 +687,14 @@
       color 0.12s;
 
     &:hover {
-      background-color: rgba($primary-main, 0.1) !important;
+      background-color: color-mix(in srgb, $primary-main 10%, transparent) !important;
       color: $primary-main;
     }
 
     &--selected {
       color: $primary-main;
       font-weight: 600;
-      background-color: rgba($primary-main, 0.05);
+      background-color: color-mix(in srgb, $primary-main 5%, transparent);
 
       [data-theme="dark"] & {
         color: $secondary-main;
@@ -711,13 +722,13 @@
   }
 
   &__skeleton {
-    background-color: rgba($primary-main, 0.15) !important;
+    background-color: color-mix(in srgb, $primary-main 15%, transparent) !important;
 
     &::after {
       background: linear-gradient(
         90deg,
         transparent,
-        rgba($primary-main, 0.28),
+        color-mix(in srgb, $primary-main 28%, transparent),
         transparent
       ) !important;
     }

@@ -162,10 +162,6 @@ const OneUserModal = ({ open, onClose, selectedRow = null, onEdit }) => {
       onClose();
     } catch (err) {
       console.error("Create failed:", err);
-      window.__snackbar__?.enqueueSnackbar(
-        "Something went wrong while creating. Please try again.",
-        { variant: "error" },
-      );
     }
   };
 

@@ -50,6 +50,7 @@ const C_RED = "#F09595";
 const C_GREEN = "#97C459";
 const C_BLUE = "#85B7EB";
 const C_GREY = "#C9C2B8";
+const C_PURPLE = "#B9A3E3";
 
 const CATEGORIES = [
   { key: "sanitation", label: "Sanitation", color: C_BLUE },
@@ -62,8 +63,12 @@ const STATUSES = [
   { key: "completed", label: "Completed", color: C_ORANGE },
   { key: "skipped", label: "Skipped", color: C_BLUE },
   { key: "backlogged", label: "Backlogged", color: C_AMBER },
+  { key: "in_progress", label: "Draft", color: C_PURPLE },
   { key: "not_started", label: "Not started", color: C_GREY },
 ];
+// A week saved as draft is not done yet
+const DONE_STATUSES = ["completed", "skipped", "backlogged"];
+const isDone = (week) => DONE_STATUSES.includes(week.status);
 
 const toNumber = (v) => {
   const n = parseFloat(v);
@@ -109,10 +114,9 @@ const toRows = (items = [], month, year) =>
   items.filter((item) => existsInPeriod(item, month, year)).map((item) => {
     const records = item.weekly_records ?? [];
     const weeks = (item.current_month_weeks ?? []).map((week) => {
+      // weekly_records holds every month, so match by id, not by week number
       const record =
-        records.find((r) => r.id === week.weekly_record_id) ??
-        records.find((r) => r.week === week.week) ??
-        null;
+        records.find((r) => r.id === week.weekly_record_id) ?? null;
       return {
         week: week.week,
         status: week.status ?? "not_started",
@@ -155,7 +159,7 @@ const summarize = (rows) => {
     completed,
     skipped: countBy(weeks, "skipped"),
     backlogged: countBy(weeks, "backlogged"),
-    notStarted: countBy(weeks, "not_started"),
+    done: weeks.filter(isDone).length,
     late: weeks.filter((w) => w.isLate).length,
     unsigned: weeks.filter(
       (w) => w.status === "completed" && w.signature === "Unsigned",
@@ -276,6 +280,7 @@ const BADGE_CLASS = {
   Signed: "qad-badge--done",
   Skipped: "",
   Backlogged: "qad-badge--pending",
+  Draft: "qad-badge--pending",
   Unsigned: "qad-badge--pending",
   "Not started": "",
   Refused: "qad-badge--late",
@@ -533,7 +538,7 @@ const MonthlyView = ({ rows, month, year }) => {
   };
 
   const fullyDone = rows.filter(
-    (r) => r.weeks.length && r.weeks.every((w) => w.status !== "not_started"),
+    (r) => r.weeks.length && r.weeks.every(isDone),
   ).length;
 
   return (
@@ -547,8 +552,8 @@ const MonthlyView = ({ rows, month, year }) => {
         />
         <MetricCard
           label="Completion"
-          value={`${stats.total ? Math.round(((stats.total - stats.notStarted) / stats.total) * 100) : 0}%`}
-          sub={`${stats.total - stats.notStarted} of ${stats.total} weeks done`}
+          value={`${stats.total ? Math.round((stats.done / stats.total) * 100) : 0}%`}
+          sub={`${stats.done} of ${stats.total} weeks done`}
           subType="up"
         />
         <MetricCard
@@ -680,9 +685,9 @@ const YearlyView = ({ rowsByMonth, year }) => {
         />
         <MetricCard
           label="Completion rate"
-          value={`${pctOf(total - yearStats.notStarted)}%`}
-          sub={`${total - yearStats.notStarted} of ${total} weeks done`}
-          subType={pctOf(total - yearStats.notStarted) >= 70 ? "up" : "down"}
+          value={`${pctOf(yearStats.done)}%`}
+          sub={`${yearStats.done} of ${total} weeks done`}
+          subType={pctOf(yearStats.done) >= 70 ? "up" : "down"}
         />
         <MetricCard
           label="Average score"
@@ -761,6 +766,21 @@ const YearlyView = ({ rowsByMonth, year }) => {
   );
 };
 
+// A 404 only means there is no data for that month
+const isFailed = (query) => query.isError && query.error?.status !== 404;
+
+const LoadError = () => (
+  <p className="qad-empty">
+    Could not load the dashboard. Please check your connection and try again.
+  </p>
+);
+
+// Months that have not started yet are not counted in the year
+const isFutureMonth = (month, year) => {
+  const now = new Date();
+  return year * 12 + month > now.getFullYear() * 12 + now.getMonth() + 1;
+};
+
 const listOf = (data) => data?.data?.data ?? data?.data ?? [];
 
 // No yearly summary endpoint yet, so this calls my-checklists once per month
@@ -781,8 +801,9 @@ const YearlyWrapper = ({ year }) => {
   ];
 
   if (queries.some((q) => q.isLoading)) return <LoadingSkeleton />;
+  if (queries.some(isFailed)) return <LoadError />;
   const rowsByMonth = queries.map((q, i) =>
-    toRows(listOf(q.data), i + 1, year),
+    isFutureMonth(i + 1, year) ? [] : toRows(listOf(q.data), i + 1, year),
   );
   return <YearlyView rowsByMonth={rowsByMonth} year={year} />;
 };
@@ -799,7 +820,7 @@ const Dashboard = () => {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year, setYear] = useState(now.getFullYear());
 
-  const { data, isLoading } = useGetMyChecklistsQuery(
+  const { data, isLoading, isError, error } = useGetMyChecklistsQuery(
     { month, year },
     { skip: activeTab === "yearly" },
   );
@@ -811,6 +832,7 @@ const Dashboard = () => {
   const renderView = () => {
     if (activeTab === "yearly") return <YearlyWrapper year={year} />;
     if (isLoading) return <LoadingSkeleton />;
+    if (isFailed({ isError, error })) return <LoadError />;
     if (activeTab === "weekly")
       return <WeeklyView rows={rows} month={month} year={year} />;
     return <MonthlyView rows={rows} month={month} year={year} />;

@@ -196,10 +196,6 @@ const UnitsModal = ({ open, onClose, selectedId = null }) => {
       onClose();
     } catch (err) {
       console.error("Save failed:", err);
-      window.__snackbar__?.enqueueSnackbar(
-        err?.data?.message ?? "Something went wrong. Please try again.",
-        { variant: "error" },
-      );
     }
   };
 

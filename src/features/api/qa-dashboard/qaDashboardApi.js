@@ -29,11 +29,12 @@ const extendedApi = apiSlice.injectEndpoints({
     }),
 
     getMyChecklistScore: builder.query({
-      query: (id) => ({
+      query: ({ id, week, month, year }) => ({
         url: `my-checklists/${id}/score`,
         method: "GET",
+        params: { week, month, year },
       }),
-      providesTags: (result, error, id) => [{ type: "MyChecklistScore", id }],
+      providesTags: (result, error, { id }) => [{ type: "MyChecklistScore", id }],
     }),
 
     getMyChecklistWeeklyRecord: builder.query({
@@ -60,10 +61,10 @@ const extendedApi = apiSlice.injectEndpoints({
     }),
 
     skipChecklist: builder.mutation({
-      query: ({ id, week, reason }) => ({
+      query: ({ id, week, month, year, reason }) => ({
         url: `my-checklists/${id}/skip`,
         method: "POST",
-        body: { week, reason },
+        body: { week, month, year, reason },
       }),
       invalidatesTags: (result, error, { id }) => [
         { type: "MyChecklist", id: "LIST" },
@@ -72,11 +73,12 @@ const extendedApi = apiSlice.injectEndpoints({
     }),
 
     undoSkipChecklist: builder.mutation({
-      query: (id) => ({
+      query: ({ id, week, month, year }) => ({
         url: `my-checklists/${id}/undo-skip`,
         method: "POST",
+        body: { week, month, year },
       }),
-      invalidatesTags: (result, error, id) => [
+      invalidatesTags: (result, error, { id }) => [
         { type: "MyChecklist", id: "LIST" },
         { type: "MyChecklist", id },
       ],
@@ -107,4 +109,5 @@ export const {
   useSignWeeklyRecordMutation,
   useLazyGetMyChecklistsQuery,
   useLazyGetMyChecklistScoreQuery,
+  useLazyGetMyChecklistWeeklyRecordQuery,
 } = extendedApi;

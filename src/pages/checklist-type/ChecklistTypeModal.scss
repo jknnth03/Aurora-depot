@@ -113,7 +113,7 @@
     }
 
     &--disabled {
-      background: rgba($primary-main, 0.03) !important;
+      background: color-mix(in srgb, $primary-main 3%, transparent) !important;
       border-color: $border-color !important;
       cursor: default;
       pointer-events: none;
@@ -159,7 +159,7 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: rgba($primary-main, 0.08);
+    background: color-mix(in srgb, $primary-main 8%, transparent);
     color: $primary-main;
     border-radius: 6px;
     padding: 3px 6px 3px 8px;
@@ -270,13 +270,13 @@
       color 0.12s;
 
     &:hover {
-      background-color: rgba($primary-main, 0.1) !important;
+      background-color: color-mix(in srgb, $primary-main 10%, transparent) !important;
     }
 
     &--selected {
       color: $primary-main;
       font-weight: 600;
-      background-color: rgba($primary-main, 0.05);
+      background-color: color-mix(in srgb, $primary-main 5%, transparent);
 
       [data-theme="dark"] & {
         color: $secondary-main;

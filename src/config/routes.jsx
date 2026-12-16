@@ -73,7 +73,7 @@ export const ROUTES = [
         id: "DASHBOARD",
         path: MODULES.DASHBOARD.path,
         element: <Dashboard />,
-        handle: { permission: MODULES.DASHBOARD.permissionId },
+        handle: { permission: MODULES.DASHBOARD.permissionKey },
       },
 
       {
@@ -81,7 +81,7 @@ export const ROUTES = [
         path: `${MODULES.USERMANAGEMENT.path}/${MODULES.USERMANAGEMENT.children.USERS.path}`,
         element: <Users />,
         handle: {
-          permission: MODULES.USERMANAGEMENT.children.USERS.permissionId,
+          permission: MODULES.USERMANAGEMENT.children.USERS.permissionKey,
         },
       },
       {
@@ -89,7 +89,7 @@ export const ROUTES = [
         path: `${MODULES.USERMANAGEMENT.path}/${MODULES.USERMANAGEMENT.children.ONEUSER.path}`,
         element: <OneUser />,
         handle: {
-          permission: MODULES.USERMANAGEMENT.children.ONEUSER.permissionId,
+          permission: MODULES.USERMANAGEMENT.children.ONEUSER.permissionKey,
         },
       },
       {
@@ -97,7 +97,7 @@ export const ROUTES = [
         path: `${MODULES.USERMANAGEMENT.path}/${MODULES.USERMANAGEMENT.children.ROLES.path}`,
         element: <Roles />,
         handle: {
-          permission: MODULES.USERMANAGEMENT.children.ROLES.permissionId,
+          permission: MODULES.USERMANAGEMENT.children.ROLES.permissionKey,
         },
       },
       {
@@ -105,7 +105,7 @@ export const ROUTES = [
         path: `${MODULES.USERMANAGEMENT.path}/${MODULES.USERMANAGEMENT.children.PERMISSIONS.path}`,
         element: <Permissions />,
         handle: {
-          permission: MODULES.USERMANAGEMENT.children.PERMISSIONS.permissionId,
+          permission: MODULES.USERMANAGEMENT.children.PERMISSIONS.permissionKey,
         },
       },
 
@@ -114,7 +114,7 @@ export const ROUTES = [
         path: `${MODULES.MASTERLIST.path}/${MODULES.MASTERLIST.children.UNITS.path}`,
         element: <Units />,
         handle: {
-          permission: MODULES.MASTERLIST.children.UNITS.permissionId,
+          permission: MODULES.MASTERLIST.children.UNITS.permissionKey,
         },
       },
       {
@@ -122,7 +122,7 @@ export const ROUTES = [
         path: `${MODULES.MASTERLIST.path}/${MODULES.MASTERLIST.children.AREAS.path}`,
         element: <AreaManagement />,
         handle: {
-          permission: MODULES.MASTERLIST.children.AREAS.permissionId,
+          permission: MODULES.MASTERLIST.children.AREAS.permissionKey,
         },
       },
       {
@@ -130,7 +130,7 @@ export const ROUTES = [
         path: `${MODULES.MASTERLIST.path}/${MODULES.MASTERLIST.children.AREACHECKLISTS.path}`,
         element: <AreaChecklists />,
         handle: {
-          permission: MODULES.MASTERLIST.children.AREACHECKLISTS.permissionId,
+          permission: MODULES.MASTERLIST.children.AREACHECKLISTS.permissionKey,
         },
       },
       {
@@ -138,7 +138,7 @@ export const ROUTES = [
         path: `${MODULES.MASTERLIST.path}/${MODULES.MASTERLIST.children.SCOREGRADING.path}`,
         element: <ScoreGrading />,
         handle: {
-          permission: MODULES.MASTERLIST.children.SCOREGRADING.permissionId,
+          permission: MODULES.MASTERLIST.children.SCOREGRADING.permissionKey,
         },
       },
       {
@@ -146,7 +146,7 @@ export const ROUTES = [
         path: `${MODULES.MASTERLIST.path}/${MODULES.MASTERLIST.children.CHECKLISTTYPE.path}`,
         element: <ChecklistType />,
         handle: {
-          permission: MODULES.MASTERLIST.children.CHECKLISTTYPE.permissionId,
+          permission: MODULES.MASTERLIST.children.CHECKLISTTYPE.permissionKey,
         },
       },
       {
@@ -154,7 +154,7 @@ export const ROUTES = [
         path: `${MODULES.MASTERLIST.path}/${MODULES.MASTERLIST.children.QACHECKLIST.path}`,
         element: <QAChecklist />,
         handle: {
-          permission: MODULES.MASTERLIST.children.QACHECKLIST.permissionId,
+          permission: MODULES.MASTERLIST.children.QACHECKLIST.permissionKey,
         },
       },
       {
@@ -163,7 +163,7 @@ export const ROUTES = [
         element: <GracePeriodSetting />,
         handle: {
           permission:
-            MODULES.MASTERLIST.children.GRACEPERIODSETTING.permissionId,
+            MODULES.MASTERLIST.children.GRACEPERIODSETTING.permissionKey,
         },
       },
       {
@@ -171,7 +171,7 @@ export const ROUTES = [
         path: `${MODULES.MASTERLIST.path}/${MODULES.MASTERLIST.children.GUIDELINES.path}`,
         element: <Guidelines />,
         handle: {
-          permission: MODULES.MASTERLIST.children.GUIDELINES.permissionId,
+          permission: MODULES.MASTERLIST.children.GUIDELINES.permissionKey,
         },
       },
 
@@ -180,7 +180,7 @@ export const ROUTES = [
         path: `${MODULES.ONERDF.path}/${MODULES.ONERDF.children.ONECHARGING.path}`,
         element: <OneCharging />,
         handle: {
-          permission: MODULES.ONERDF.children.ONECHARGING.permissionId,
+          permission: MODULES.ONERDF.children.ONECHARGING.permissionKey,
         },
       },
 
@@ -188,7 +188,7 @@ export const ROUTES = [
         id: "QADASHBOARD",
         path: MODULES.QADASHBOARD.path,
         element: <QADashboard />,
-        handle: { permission: MODULES.QADASHBOARD.permissionId },
+        handle: { permission: MODULES.QADASHBOARD.permissionKey },
       },
     ],
   },

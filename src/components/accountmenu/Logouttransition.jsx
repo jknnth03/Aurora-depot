@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import AuroraIcon from "../../assets/aurora.svg";
-import "./LogoutTransition.scss";
+import "./Logouttransition.scss";
 
 const LogoutTransition = ({ onComplete }) => {
   useEffect(() => {

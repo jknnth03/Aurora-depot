@@ -1,8 +1,30 @@
 import { isRejectedWithValue } from "@reduxjs/toolkit";
+import { clearCredentials } from "./authSlice";
 
-export const apiErrorMiddleware = () => (next) => (action) => {
+// Expired or revoked token. Other 401s (wrong login, invalid One RDF API key)
+// have a different message and must not log the user out.
+const isSessionExpired = (action) =>
+  action.payload?.status === 401 &&
+  action.payload?.data?.message === "Unauthenticated.";
+
+export const apiErrorMiddleware = (store) => (next) => (action) => {
   if (isRejectedWithValue(action)) {
     const { enqueueSnackbar } = window.__snackbar__ || {};
+
+    if (isSessionExpired(action)) {
+      const { token, isLoggingOut } = store.getState().auth;
+      // Several requests can fail at once; only the first one logs out
+      if (token && !isLoggingOut) {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+        store.dispatch(clearCredentials());
+        enqueueSnackbar?.("Your session has expired. Please log in again.", {
+          variant: "warning",
+        });
+      }
+      return next(action);
+    }
+
     if (!enqueueSnackbar) return next(action);
 
     const status = action.payload?.status;

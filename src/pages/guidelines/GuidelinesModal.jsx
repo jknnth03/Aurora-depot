@@ -244,11 +244,12 @@ const GuidelinesModal = ({ open, onClose, selectedRow = null }) => {
       }
       onClose();
     } catch (err) {
-      const detail = err?.data?.errors?.[0]?.detail;
-      window.__snackbar__?.enqueueSnackbar(
-        detail ?? "Something went wrong. Please try again.",
-        { variant: "error" },
-      );
+      console.error("Save failed:", err);
+      // apiErrorMiddleware shows the title; add the detail only when both exist
+      const { title, detail } = err?.data?.errors?.[0] ?? {};
+      if (title && detail) {
+        window.__snackbar__?.enqueueSnackbar(detail, { variant: "error" });
+      }
     }
   };
 

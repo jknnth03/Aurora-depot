@@ -5,20 +5,12 @@ import { Collapse, Tooltip } from "@mui/material";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import DoneAllIcon from "@mui/icons-material/DoneAll";
 import CloseIcon from "@mui/icons-material/Close";
-import { MODULES } from "../../config/modules.jsx";
+import { MODULES } from "../../config/Modules.jsx";
 import { selectCurrentUser } from "../../app/authSlice";
+import { extractUserPermissions, hasPermission } from "../../utils/permissions";
 import AuroraIcon from "../../assets/aurora.svg";
 import AccountMenu from "../accountmenu/AccountMenu.jsx";
 import "./Sidebar.scss";
-
-const KEY_ALIASES = {
-  "score-grade": "score-grading",
-};
-
-const normalizeKey = (key) => {
-  const base = String(key).split(".")[0].replace(/_/g, "-");
-  return KEY_ALIASES[base] ?? base;
-};
 
 const getStoredUser = () => {
   try {
@@ -33,37 +25,6 @@ const getEffectiveUser = (reduxUser) => {
     return reduxUser;
   }
   return getStoredUser();
-};
-
-const toPermissionNames = (list) =>
-  list.map((p) => (typeof p === "string" ? p : p?.name)).filter(Boolean);
-
-const extractUserPermissions = (user) => {
-  if (Array.isArray(user?.role?.access_permission)) {
-    return toPermissionNames(user.role.access_permission);
-  }
-
-  if (Array.isArray(user?.access_permission)) {
-    return toPermissionNames(user.access_permission);
-  }
-
-  if (Array.isArray(user?.access_permissions)) {
-    return toPermissionNames(user.access_permissions);
-  }
-
-  if (Array.isArray(user?.role?.permissions)) {
-    return toPermissionNames(user.role.permissions);
-  }
-
-  return [];
-};
-
-const hasPermission = (userPermissions, permissionKey) => {
-  if (!permissionKey) return true;
-  const moduleKey = normalizeKey(permissionKey);
-  return userPermissions.some(
-    (p) => p === permissionKey || normalizeKey(p) === moduleKey,
-  );
 };
 
 const filterModulesByPermission = (modules, userPermissions) => {

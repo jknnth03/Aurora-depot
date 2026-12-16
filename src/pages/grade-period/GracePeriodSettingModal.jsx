@@ -77,10 +77,6 @@ const GracePeriodSettingModal = ({ open, onClose }) => {
       onClose();
     } catch (err) {
       console.error("Save failed:", err);
-      window.__snackbar__?.enqueueSnackbar(
-        "Something went wrong. Please try again.",
-        { variant: "error" },
-      );
     }
   };
 

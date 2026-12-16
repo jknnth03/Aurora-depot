@@ -117,10 +117,6 @@ const GracePeriodSetting = () => {
       setToActivate(null);
     } catch (err) {
       console.error("Activate failed:", err);
-      window.__snackbar__?.enqueueSnackbar(
-        "Something went wrong. Please try again.",
-        { variant: "error" },
-      );
     }
   };
 

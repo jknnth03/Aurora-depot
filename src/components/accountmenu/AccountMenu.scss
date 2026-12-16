@@ -19,7 +19,7 @@
   min-width: 0;
 
   &:hover {
-    background: rgba($primary-main, 0.08);
+    background: color-mix(in srgb, $primary-main 8%, transparent);
 
     .account-trigger__avatar {
       animation: icon-jump 2s ease infinite;
@@ -110,7 +110,7 @@
   }
 
   &:hover {
-    background: rgba($primary-main, 0.08) !important;
+    background: color-mix(in srgb, $primary-main 8%, transparent) !important;
     color: var(--text-appbar) !important;
 
     .MuiListItemIcon-root {
@@ -120,7 +120,7 @@
 
   &--toggle {
     &:hover {
-      background: rgba($primary-main, 0.08) !important;
+      background: color-mix(in srgb, $primary-main 8%, transparent) !important;
       color: var(--text-sidebar) !important;
 
       .MuiListItemIcon-root {

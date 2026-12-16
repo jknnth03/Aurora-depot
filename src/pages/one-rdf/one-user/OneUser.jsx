@@ -136,10 +136,6 @@ const OneUser = () => {
       refetch();
     } catch (err) {
       console.error("Reset password failed:", err);
-      window.__snackbar__?.enqueueSnackbar(
-        "Something went wrong. Please try again.",
-        { variant: "error" },
-      );
     }
   };
 

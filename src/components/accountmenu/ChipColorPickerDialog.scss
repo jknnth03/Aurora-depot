@@ -80,7 +80,7 @@
   &:hover {
     border-color: $primary-main;
     color: $primary-main;
-    background: rgba($primary-main, 0.05);
+    background: color-mix(in srgb, $primary-main 5%, transparent);
   }
 }
 
@@ -88,7 +88,7 @@
   color: var(--nav-icon) !important;
 
   &:hover {
-    background: rgba($primary-main, 0.08) !important;
+    background: color-mix(in srgb, $primary-main 8%, transparent) !important;
     color: $primary-main !important;
   }
 }
@@ -157,7 +157,7 @@
   color: $primary-main;
   font-family: "Poppins", sans-serif;
   padding: 0 0 4px 2px;
-  border-bottom: 1.5px solid rgba($primary-main, 0.18);
+  border-bottom: 1.5px solid color-mix(in srgb, $primary-main 18%, transparent);
   margin-bottom: 4px;
 }
 
@@ -323,7 +323,7 @@
 
   &:hover {
     color: $primary-main;
-    background: rgba($primary-main, 0.08);
+    background: color-mix(in srgb, $primary-main 8%, transparent);
   }
 
   &--hidden {

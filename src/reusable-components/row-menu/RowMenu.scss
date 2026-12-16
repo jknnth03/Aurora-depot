@@ -21,7 +21,7 @@
 
     &:hover {
       color: $primary-main;
-      background: rgba($primary-main, 0.06);
+      background: color-mix(in srgb, $primary-main 6%, transparent);
     }
 
     [data-theme="dark"] & {
@@ -72,14 +72,14 @@
     text-align: left;
 
     &:hover {
-      background: rgba($primary-main, 0.06);
+      background: color-mix(in srgb, $primary-main 6%, transparent);
     }
 
     &--primary {
       color: $primary-main;
 
       &:hover {
-        background: rgba($primary-main, 0.16);
+        background: color-mix(in srgb, $primary-main 16%, transparent);
         color: $primary-dark;
       }
     }

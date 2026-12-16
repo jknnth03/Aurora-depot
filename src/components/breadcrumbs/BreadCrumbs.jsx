@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router";
-import { MODULES } from "../../config/modules.jsx";
-import "./Breadcrumbs.scss";
+import { MODULES } from "../../config/Modules.jsx";
+import "./BreadCrumbs.scss";
 
 const getLabel = (item) => item?.name ?? item?.displayName ?? "NO LABEL";
 

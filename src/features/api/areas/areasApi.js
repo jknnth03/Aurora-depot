@@ -60,9 +60,9 @@ const extendedApi = apiSlice.injectEndpoints({
       providesTags: (result, error, id) => [{ type: "Area", id }],
     }),
 
-    getAreasForMyDepartment: builder.query({
+    getAreasForMyUnit: builder.query({
       query: ({ status, sorts, search, page, per_page } = {}) => ({
-        url: "areas/for-my-department",
+        url: "areas/for-my-unit",
         method: "GET",
         params: { status, sorts, search, page, per_page },
       }),
@@ -73,9 +73,9 @@ const extendedApi = apiSlice.injectEndpoints({
                 type: "Area",
                 id: area.id,
               })),
-              { type: "Area", id: "FOR-MY-DEPARTMENT-LIST" },
+              { type: "Area", id: "FOR-MY-UNIT-LIST" },
             ]
-          : [{ type: "Area", id: "FOR-MY-DEPARTMENT-LIST" }],
+          : [{ type: "Area", id: "FOR-MY-UNIT-LIST" }],
     }),
   }),
 });
@@ -86,5 +86,5 @@ export const {
   useToggleArchiveAreaMutation,
   useGetAreasQuery,
   useGetAreaQuery,
-  useGetAreasForMyDepartmentQuery,
+  useGetAreasForMyUnitQuery,
 } = extendedApi;

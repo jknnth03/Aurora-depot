@@ -14,7 +14,7 @@
     }
 
     &:hover {
-      background: rgba($primary-main, 0.1);
+      background: color-mix(in srgb, $primary-main 10%, transparent);
     }
 
     [data-theme="dark"] & {

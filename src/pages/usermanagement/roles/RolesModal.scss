@@ -174,7 +174,7 @@
     }
 
     &--disabled {
-      background: rgba($primary-main, 0.03) !important;
+      background: color-mix(in srgb, $primary-main 3%, transparent) !important;
       border-color: $border-color !important;
       cursor: default;
       pointer-events: none;
@@ -461,7 +461,7 @@
     transition: background 0.15s;
 
     &:hover {
-      background: rgba($primary-main, 0.04);
+      background: color-mix(in srgb, $primary-main 4%, transparent);
 
       [data-theme="dark"] & {
         background: rgba(255, 255, 255, 0.03);
@@ -573,7 +573,7 @@
 
     &--selected {
       border-color: $primary-main;
-      background: rgba($primary-main, 0.06);
+      background: color-mix(in srgb, $primary-main 6%, transparent);
       color: $primary-main;
       font-weight: 500;
 

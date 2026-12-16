@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { Outlet } from "react-router";
 import Sidebar from "../sidebar/Sidebar";
 import Appbar from "../appbar/Appbar";
 import Footer from "../footer/Footer";
 import "./Layout.scss";
 // import { useGetApprovalsStatusCountQuery } from "../../features/api/login/loginApiSlice";
 
-const Layout = () => {
+const Layout = ({ children }) => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
@@ -36,7 +35,7 @@ const Layout = () => {
         />
 
         <main className="layout__content">
-          <Outlet />
+          {children}
         </main>
 
         <Footer />

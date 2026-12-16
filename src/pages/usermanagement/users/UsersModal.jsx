@@ -657,12 +657,6 @@ const UsersModal = ({
         onPasswordChanged?.();
       } catch (err) {
         console.error("Password update failed:", err);
-        window.__snackbar__?.enqueueSnackbar(
-          "Something went wrong. Please try again.",
-          {
-            variant: "error",
-          },
-        );
       }
       return;
     }
@@ -708,12 +702,6 @@ const UsersModal = ({
       onClose();
     } catch (err) {
       console.error("Save failed:", err);
-      window.__snackbar__?.enqueueSnackbar(
-        "Something went wrong. Please try again.",
-        {
-          variant: "error",
-        },
-      );
     }
   };
 

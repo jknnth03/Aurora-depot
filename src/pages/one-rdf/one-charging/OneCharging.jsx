@@ -83,10 +83,6 @@ const OneCharging = () => {
       setSyncConfirmOpen(false);
     } catch (err) {
       console.error("Sync failed:", err);
-      window.__snackbar__?.enqueueSnackbar(
-        "Something went wrong while syncing. Please try again.",
-        { variant: "error" },
-      );
     }
   };
 

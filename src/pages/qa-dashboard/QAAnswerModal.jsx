@@ -536,6 +536,8 @@ const QAAnswerForm = ({
   weeklyRecordData,
   scoreGradingOptions,
   onClose,
+  onRequestClose,
+  unsavedRef,
   onSaved,
 }) => {
   const sections = checklistDetail?.checklist?.sections ?? [];
@@ -589,7 +591,7 @@ const QAAnswerForm = ({
     setValue,
     getValues,
     watch,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm({
     resolver: yupResolver(validationSchema),
     defaultValues: buildDefaultValues(flattenedItems, weeklyRecordData),
@@ -615,6 +617,17 @@ const QAAnswerForm = ({
   const [autoFilledIndices, setAutoFilledIndices] = useState([]);
   const [attachmentErrors, setAttachmentErrors] = useState({});
   const [viewerAttachment, setViewerAttachment] = useState(null);
+
+  // Lets the modal's X button know there is something to lose
+  const hasUnsavedChanges =
+    !viewOnly &&
+    (isDirty || Object.values(attachments).some((files) => files.length > 0));
+  useEffect(() => {
+    unsavedRef.current = hasUnsavedChanges;
+    return () => {
+      unsavedRef.current = false;
+    };
+  }, [unsavedRef, hasUnsavedChanges]);
 
   const weeklyRecord = weeklyRecordData?.data ?? weeklyRecordData;
   const [signatureDialogOpen, setSignatureDialogOpen] = useState(false);
@@ -813,11 +826,13 @@ const QAAnswerForm = ({
     setConfirmOpen(true);
   };
 
-  const onInvalidSubmit = () => {
+  const onInvalidSubmit = (formErrors) => {
     setSubmitAttempted(true);
     const nextAttachmentErrors = validateAttachments();
     setAttachmentErrors(nextAttachmentErrors);
-    let firstErrorIndex = (errors?.answers ?? []).findIndex((entry) => entry);
+    let firstErrorIndex = (formErrors?.answers ?? []).findIndex(
+      (entry) => entry,
+    );
     if (firstErrorIndex === -1) {
       const attachmentIndices = Object.keys(nextAttachmentErrors).map(Number);
       if (attachmentIndices.length > 0) firstErrorIndex = attachmentIndices[0];
@@ -1414,7 +1429,7 @@ const QAAnswerForm = ({
         <div className="qam__footer-right">
           <Button
             variant="text"
-            onClick={onClose}
+            onClick={onRequestClose}
             disabled={isBusy}
             className="qam__btn-close">
             CLOSE
@@ -1632,13 +1647,25 @@ const QAAnswerModal = ({
     (guideline) =>
       guideline.applies_to_all ||
       (guideline.checklists ?? []).some(
-        (checklist) => String(checklist.id) === String(checklistId),
+        (checklist) =>
+          String(checklist.id) === String(checklistDetail?.checklist?.id),
       ),
   );
 
   const guidelines = weeklyRecord?.guidelines?.length
     ? weeklyRecord.guidelines
     : checklistGuidelines;
+
+  const unsavedRef = useRef(false);
+  const [discardConfirmOpen, setDiscardConfirmOpen] = useState(false);
+  const requestClose = () => {
+    if (unsavedRef.current) setDiscardConfirmOpen(true);
+    else onClose();
+  };
+  const handleConfirmDiscard = () => {
+    setDiscardConfirmOpen(false);
+    onClose();
+  };
 
   const [guidelineMenuAnchor, setGuidelineMenuAnchor] = useState(null);
   const [selectedGuideline, setSelectedGuideline] = useState(null);
@@ -1684,7 +1711,7 @@ const QAAnswerModal = ({
         onClose={(e, reason) => {
           // MUI v9 dropped disableEscapeKeyDown, so Esc is blocked here
           if (reason === "backdropClick" || reason === "escapeKeyDown") return;
-          onClose();
+          requestClose();
         }}
         maxWidth="lg"
         fullWidth
@@ -1699,7 +1726,10 @@ const QAAnswerModal = ({
               )}
               <span>{viewOnly ? "View Checklist" : "Answer Checklist"}</span>
             </div>
-            <IconButton className="qam__close" onClick={onClose} size="small">
+            <IconButton
+              className="qam__close"
+              onClick={requestClose}
+              size="small">
               <CloseIcon fontSize="small" />
             </IconButton>
           </div>
@@ -1762,10 +1792,22 @@ const QAAnswerModal = ({
             weeklyRecordData={weeklyRecordData}
             scoreGradingOptions={scoreGradingOptions}
             onClose={onClose}
+            onRequestClose={requestClose}
+            unsavedRef={unsavedRef}
             onSaved={onSaved}
           />
         )}
       </Dialog>
+
+      <ConfirmDialog
+        open={discardConfirmOpen}
+        onClose={() => setDiscardConfirmOpen(false)}
+        onConfirm={handleConfirmDiscard}
+        title="Discard changes?"
+        message="Your answers and photos are not saved yet. Closing now will remove them."
+        confirmLabel="Discard"
+        cancelLabel="Keep answering"
+      />
 
       <GuidelineFileDialog
         open={guidelineFileDialogOpen}

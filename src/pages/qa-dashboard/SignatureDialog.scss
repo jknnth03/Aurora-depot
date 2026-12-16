@@ -176,11 +176,11 @@
   transition: all 0.15s ease;
 
   &--cancel {
-    background: rgba($primary-main, 0.08);
+    background: color-mix(in srgb, $primary-main 8%, transparent);
     color: $text-muted;
 
     &:hover {
-      background: rgba($primary-main, 0.14);
+      background: color-mix(in srgb, $primary-main 14%, transparent);
     }
 
     [data-theme="dark"] & {

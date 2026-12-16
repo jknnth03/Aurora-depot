@@ -22,7 +22,7 @@ import {
 } from "../../../features/api/usersmanagement/rolesApi";
 import { useGetPermissionsQuery } from "../../../features/api/usersmanagement/permissionsApi";
 import ConfirmDialog from "../../../reusable-components/confirm-dialog/ConfirmDialog";
-import { MODULES, iconStyles } from "../../../config/modules";
+import { MODULES, iconStyles } from "../../../config/Modules.jsx";
 import AppModal from "../../../reusable-components/app-modal/AppModal";
 import "./RolesModal.scss";
 
@@ -392,10 +392,6 @@ const RolesModal = ({ open, onClose, selectedId = null }) => {
       onClose();
     } catch (err) {
       console.error("Save failed:", err);
-      window.__snackbar__?.enqueueSnackbar(
-        "Something went wrong. Please try again.",
-        { variant: "error" },
-      );
     }
   };
 
