@@ -15,6 +15,7 @@ import {
   getDerivedChecklistStatus,
 } from "./qaWeekUtils";
 import QADashboardModal from "./QADashboardModal";
+import ExportMenu from "./export/ExportMenu";
 import { useGetMyChecklistsQuery } from "../../features/api/qa-dashboard/qaDashboardApi";
 import "./QADashboard.scss";
 
@@ -165,7 +166,9 @@ const QADashboard = () => {
                   <ChevronRightIcon />
                 </IconButton>
               </div>
-              <div className="qa-dashboard__filters-right" />
+              <div className="qa-dashboard__filters-right">
+                <ExportMenu month={month} year={year} />
+              </div>
             </div>
           </div>
         }
