@@ -4,6 +4,7 @@ import DialogContent from "@mui/material/DialogContent";
 import IconButton from "@mui/material/IconButton";
 import Button from "@mui/material/Button";
 import CloseIcon from "@mui/icons-material/Close";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import {
   useGetMyChecklistsQuery,
@@ -97,26 +98,29 @@ const ScoreGeneratorDialog = ({ month, defaultYear, yearOptions, onClose }) => {
           <label className="export-dialog__label" htmlFor="export-checklist">
             Area Checklist <span className="export-dialog__required">*</span>
           </label>
-          <select
-            id="export-checklist"
-            className={`export-dialog__input${
-              showError ? " export-dialog__input--error" : ""
-            }`}
-            value={checklistId}
-            disabled={isLoading || isExporting}
-            onChange={(e) => {
-              setChecklistId(e.target.value);
-              setShowError(false);
-            }}>
-            <option value="">
-              {isLoading ? "Loading..." : "Select Area Checklist"}
-            </option>
-            {items.map((item) => (
-              <option key={item.id} value={item.id}>
-                {labelOf(item)}
+          <div className="export-dialog__select-wrap">
+            <select
+              id="export-checklist"
+              className={`export-dialog__input${
+                showError ? " export-dialog__input--error" : ""
+              }`}
+              value={checklistId}
+              disabled={isLoading || isExporting}
+              onChange={(e) => {
+                setChecklistId(e.target.value);
+                setShowError(false);
+              }}>
+              <option value="">
+                {isLoading ? "Loading..." : "Select Area Checklist"}
               </option>
-            ))}
-          </select>
+              {items.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {labelOf(item)}
+                </option>
+              ))}
+            </select>
+            <KeyboardArrowDownIcon className="export-dialog__select-arrow" />
+          </div>
           {showError && (
             <span className="export-dialog__error-text">
               Area checklist is required
@@ -128,18 +132,21 @@ const ScoreGeneratorDialog = ({ month, defaultYear, yearOptions, onClose }) => {
           <label className="export-dialog__label" htmlFor="export-year">
             Year <span className="export-dialog__required">*</span>
           </label>
-          <select
-            id="export-year"
-            className="export-dialog__input"
-            value={year}
-            disabled={isExporting}
-            onChange={(e) => setYear(Number(e.target.value))}>
-            {yearOptions.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
+          <div className="export-dialog__select-wrap">
+            <select
+              id="export-year"
+              className="export-dialog__input"
+              value={year}
+              disabled={isExporting}
+              onChange={(e) => setYear(Number(e.target.value))}>
+              {yearOptions.map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+            <KeyboardArrowDownIcon className="export-dialog__select-arrow" />
+          </div>
         </div>
 
         <div className="export-dialog__footer">

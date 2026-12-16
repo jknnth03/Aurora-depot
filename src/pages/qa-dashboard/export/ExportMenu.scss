@@ -121,10 +121,27 @@
     color: #e53935;
   }
 
+  &__select-wrap {
+    position: relative;
+  }
+
+  &__select-arrow.MuiSvgIcon-root {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    transform: translateY(-50%);
+    font-size: calc(1.2rem * var(--icon-scale, 1));
+    color: $text-muted;
+    pointer-events: none;
+  }
+
   &__input {
+    appearance: none;
+    cursor: pointer;
+    text-overflow: ellipsis;
     font-family: "Poppins", sans-serif;
     font-size: 0.88rem;
-    padding: 10px 12px;
+    padding: 10px 40px 10px 12px;
     border: 1px solid $border-color;
     border-radius: 8px;
     background: #fff;
