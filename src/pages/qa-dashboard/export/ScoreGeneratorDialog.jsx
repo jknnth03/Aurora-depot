@@ -4,13 +4,13 @@ import DialogContent from "@mui/material/DialogContent";
 import IconButton from "@mui/material/IconButton";
 import Button from "@mui/material/Button";
 import CloseIcon from "@mui/icons-material/Close";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import {
   useGetMyChecklistsQuery,
   useLazyGetMyChecklistWeeklyRecordQuery,
 } from "../../../features/api/qa-dashboard/qaDashboardApi";
 import { showExportMessage, showExportError } from "./exportMessages";
+import ExportSelect from "./ExportSelect";
 import { exportScoreGenerator } from "./scoreGenerator";
 
 const labelOf = (item) =>
@@ -34,7 +34,7 @@ const ScoreGeneratorDialog = ({ month, defaultYear, yearOptions, onClose }) => {
   };
 
   const handleExport = async () => {
-    const item = items.find((i) => String(i.id) === checklistId);
+    const item = items.find((i) => i.id === checklistId);
     if (!item) {
       setShowError(true);
       return;
@@ -94,60 +94,31 @@ const ScoreGeneratorDialog = ({ month, defaultYear, yearOptions, onClose }) => {
       </div>
 
       <DialogContent className="export-dialog__content">
-        <div className="export-dialog__field">
-          <label className="export-dialog__label" htmlFor="export-checklist">
-            Area Checklist <span className="export-dialog__required">*</span>
-          </label>
-          <div className="export-dialog__select-wrap">
-            <select
-              id="export-checklist"
-              className={`export-dialog__input${
-                showError ? " export-dialog__input--error" : ""
-              }`}
-              value={checklistId}
-              disabled={isLoading || isExporting}
-              onChange={(e) => {
-                setChecklistId(e.target.value);
-                setShowError(false);
-              }}>
-              <option value="">
-                {isLoading ? "Loading..." : "Select Area Checklist"}
-              </option>
-              {items.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {labelOf(item)}
-                </option>
-              ))}
-            </select>
-            <KeyboardArrowDownIcon className="export-dialog__select-arrow" />
-          </div>
-          {showError && (
-            <span className="export-dialog__error-text">
-              Area checklist is required
-            </span>
-          )}
-        </div>
+        <ExportSelect
+          id="export-checklist"
+          label="Area Checklist"
+          placeholder={isLoading ? "Loading..." : "Select Area Checklist"}
+          value={checklistId}
+          options={items.map((item) => ({
+            value: item.id,
+            label: labelOf(item),
+          }))}
+          error={showError ? "Area checklist is required" : ""}
+          disabled={isLoading || isExporting}
+          onChange={(value) => {
+            setChecklistId(value);
+            setShowError(false);
+          }}
+        />
 
-        <div className="export-dialog__field">
-          <label className="export-dialog__label" htmlFor="export-year">
-            Year <span className="export-dialog__required">*</span>
-          </label>
-          <div className="export-dialog__select-wrap">
-            <select
-              id="export-year"
-              className="export-dialog__input"
-              value={year}
-              disabled={isExporting}
-              onChange={(e) => setYear(Number(e.target.value))}>
-              {yearOptions.map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-            <KeyboardArrowDownIcon className="export-dialog__select-arrow" />
-          </div>
-        </div>
+        <ExportSelect
+          id="export-year"
+          label="Year"
+          value={year}
+          options={yearOptions.map((y) => ({ value: y, label: String(y) }))}
+          disabled={isExporting}
+          onChange={setYear}
+        />
 
         <div className="export-dialog__footer">
           <Button

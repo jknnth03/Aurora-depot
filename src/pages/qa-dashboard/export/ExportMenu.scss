@@ -121,41 +121,67 @@
     color: #e53935;
   }
 
-  &__select-wrap {
-    position: relative;
-  }
-
-  &__select-arrow.MuiSvgIcon-root {
-    position: absolute;
-    top: 50%;
-    right: 12px;
-    transform: translateY(-50%);
-    font-size: calc(1.2rem * var(--icon-scale, 1));
-    color: $text-muted;
-    pointer-events: none;
-  }
-
-  &__input {
-    appearance: none;
-    cursor: pointer;
-    text-overflow: ellipsis;
+  &__select.MuiInputBase-root {
     font-family: "Poppins", sans-serif;
     font-size: 0.88rem;
-    padding: 10px 40px 10px 12px;
-    border: 1px solid $border-color;
-    border-radius: 8px;
-    background: #fff;
     color: #333;
-    outline: none;
-    transition: border-color 0.15s;
-    width: 100%;
+    background: #fff;
+    border-radius: 8px;
 
-    &:focus {
-      border-color: $primary-main;
+    .MuiSelect-select {
+      padding: 10px 40px 10px 12px;
+      min-height: 0;
+      line-height: 1.4;
     }
 
-    &--error {
-      border-color: #e53935;
+    .MuiSelect-icon {
+      right: 12px;
+      font-size: calc(1.2rem * var(--icon-scale, 1));
+      color: $text-muted;
+    }
+
+    .MuiOutlinedInput-notchedOutline {
+      border: 1px solid var(--export-select-border, #{$border-color});
+      transition: border-color 0.15s;
+    }
+
+    &:hover .MuiOutlinedInput-notchedOutline,
+    &.Mui-focused .MuiOutlinedInput-notchedOutline {
+      border: 1px solid $primary-main;
+    }
+  }
+
+  &__select--error.MuiInputBase-root .MuiOutlinedInput-notchedOutline {
+    border-color: #e53935;
+  }
+
+  &__options.MuiPaper-root {
+    margin-top: 4px;
+    // MUI sets min-width to the field width; long names wrap instead
+    width: 0;
+    max-height: 260px;
+    background: #fff;
+    border: 1px solid $border-color;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+
+    .MuiMenuItem-root {
+      font-family: "Poppins", sans-serif;
+      font-size: 0.85rem;
+      color: #333;
+      white-space: normal;
+
+      &.Mui-selected {
+        background: color-mix(in srgb, $primary-main 14%, transparent);
+      }
+
+      &:hover,
+      &.Mui-focusVisible,
+      &.Mui-selected:hover,
+      &.Mui-selected.Mui-focusVisible {
+        background: $primary-main;
+        color: #fff;
+      }
     }
   }
 
@@ -211,13 +237,18 @@
       color: #aaa !important;
     }
 
-    &__input {
+    &__select.MuiInputBase-root {
+      --export-select-border: #3a3a3a;
+      background: #2a2a2a;
+      color: #fff;
+    }
+
+    &__options.MuiPaper-root {
       background: #2a2a2a;
       border-color: #3a3a3a;
-      color: #fff;
 
-      &::-webkit-calendar-picker-indicator {
-        filter: invert(1);
+      .MuiMenuItem-root {
+        color: #fff;
       }
     }
 
