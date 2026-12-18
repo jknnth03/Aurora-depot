@@ -1,21 +1,17 @@
-import { useLottie } from "lottie-react";
-import NoDataAnimation from "../../assets/NoDataFound.json";
+import { Suspense, lazy } from "react";
 import "./NoDataFound.scss";
 
-const NoDataFound = () => {
-  const options = {
-    animationData: NoDataAnimation,
-    loop: true,
-    autoplay: true,
-  };
+// The animation is heavy, so it is downloaded only when a list is empty.
+const NoDataAnimation = lazy(() => import("./NoDataAnimation"));
 
-  const { View } = useLottie(options);
-
-  return (
-    <div className="no-data">
-      <div className="no-data__animation">{View}</div>
+const NoDataFound = () => (
+  <div className="no-data">
+    <div className="no-data__animation">
+      <Suspense fallback={null}>
+        <NoDataAnimation />
+      </Suspense>
     </div>
-  );
-};
+  </div>
+);
 
 export default NoDataFound;

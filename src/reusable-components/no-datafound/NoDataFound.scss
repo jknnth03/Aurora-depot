@@ -10,7 +10,9 @@
   padding: 0;
 
   &__animation {
-    width: clamp(200px, 28vw, 380px);
-    height: clamp(200px, 28vw, 380px);
+    // The animation is 3:2
+    width: clamp(300px, 55vw, 720px);
+    max-width: 100%;
+    aspect-ratio: 3 / 2;
   }
 }

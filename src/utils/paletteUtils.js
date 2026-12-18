@@ -110,6 +110,7 @@ export const applyPalette = (paletteId) => {
   root.style.setProperty("--palette-row-bg", palette.rowBg);
   root.style.setProperty("--bg-left", palette.primary);
   localStorage.setItem("selectedPalette", paletteId);
+  window.dispatchEvent(new CustomEvent("paletteChanged"));
 };
 
 export const initPalette = () => {
