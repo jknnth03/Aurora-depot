@@ -28,6 +28,25 @@
     }
   }
 
+  // The status icons take room on small screens, so earlier crumbs show
+  // only their icon and the trail can shrink.
+  .breadcrumbs {
+    min-width: 0;
+    overflow: hidden;
+
+    @include sm {
+      .breadcrumbs__item:not(.breadcrumbs__item--active) .breadcrumbs__label {
+        display: none;
+      }
+    }
+  }
+
+  &__right {
+    @include sm {
+      gap: 6px;
+    }
+  }
+
   &__spacer {
     flex: 1;
     min-width: 0;
@@ -39,6 +58,59 @@
     gap: 12px;
     flex-shrink: 0;
     margin-left: auto;
+  }
+
+  &__status-item {
+    display: flex;
+    align-items: center;
+    color: $primary-main;
+    cursor: default;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: background 0.15s;
+
+    &:hover {
+      background: color-mix(in srgb, $primary-main 8%, transparent);
+    }
+
+    &--error {
+      color: $status-error;
+
+      &:hover {
+        background: color-mix(in srgb, $status-error 8%, transparent);
+      }
+    }
+
+    svg {
+      font-size: calc(18px * var(--icon-scale, 1));
+    }
+  }
+
+  &__datetime {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: color-mix(in srgb, $primary-main 6%, transparent);
+    font-family: "Poppins", sans-serif;
+    white-space: nowrap;
+
+    @include sm {
+      display: none;
+    }
+  }
+
+  &__date {
+    font-size: 0.72rem;
+    font-weight: 400;
+    color: $text-muted;
+  }
+
+  &__time {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: $primary-main;
   }
 
   &__greeting {

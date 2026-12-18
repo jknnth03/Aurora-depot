@@ -1,7 +1,6 @@
 import { useState } from "react";
 import Sidebar from "../sidebar/Sidebar";
 import Appbar from "../appbar/Appbar";
-import Footer from "../footer/Footer";
 import "./Layout.scss";
 // import { useGetApprovalsStatusCountQuery } from "../../features/api/login/loginApiSlice";
 
@@ -37,8 +36,6 @@ const Layout = ({ children }) => {
         <main className="layout__content">
           {children}
         </main>
-
-        <Footer />
       </div>
     </div>
   );

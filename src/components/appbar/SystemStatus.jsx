@@ -10,7 +10,6 @@ import Battery30Icon from "@mui/icons-material/Battery30";
 import Battery20Icon from "@mui/icons-material/Battery20";
 import BatteryAlertIcon from "@mui/icons-material/BatteryAlert";
 import BatteryChargingFullIcon from "@mui/icons-material/BatteryChargingFull";
-import "./Footer.scss";
 
 const getBatteryIcon = (level, charging) => {
   if (charging) return <BatteryChargingFullIcon />;
@@ -30,7 +29,8 @@ const getBatteryColor = (level, charging) => {
   return "#d32f2f";
 };
 
-const Footer = () => {
+// Network, battery and clock, shown on the right of the top bar.
+const SystemStatus = () => {
   const [time, setTime] = useState(new Date());
   const [battery, setBattery] = useState(null);
   const [online, setOnline] = useState(navigator.onLine);
@@ -70,20 +70,25 @@ const Footer = () => {
 
   useEffect(() => {
     if (!navigator.getBattery) return;
-    navigator.getBattery().then((bat) => {
-      const update = () =>
-        setBattery({
-          level: Math.round(bat.level * 100),
-          charging: bat.charging,
-        });
+    let bat;
+    let cancelled = false;
+    const update = () =>
+      setBattery({
+        level: Math.round(bat.level * 100),
+        charging: bat.charging,
+      });
+    navigator.getBattery().then((b) => {
+      if (cancelled) return;
+      bat = b;
       update();
       bat.addEventListener("levelchange", update);
       bat.addEventListener("chargingchange", update);
-      return () => {
-        bat.removeEventListener("levelchange", update);
-        bat.removeEventListener("chargingchange", update);
-      };
     });
+    return () => {
+      cancelled = true;
+      bat?.removeEventListener("levelchange", update);
+      bat?.removeEventListener("chargingchange", update);
+    };
   }, []);
 
   const formatDate = (d) =>
@@ -102,45 +107,38 @@ const Footer = () => {
     });
 
   return (
-    <footer className="footer">
-      <div className="footer__left" />
+    <>
+      <Tooltip
+        title={
+          online
+            ? `Network Status: ${networkType} - Online`
+            : "Network Status: Offline"
+        }>
+        <div
+          className={`appbar__status-item ${!online ? "appbar__status-item--error" : ""}`}>
+          {online ? <WifiIcon /> : <WifiOffIcon />}
+        </div>
+      </Tooltip>
 
-      <div className="footer__right">
-        {/* Wifi */}
+      {battery && (
         <Tooltip
-          title={
-            online
-              ? `Network Status: ${networkType} - Online`
-              : "Network Status: Offline"
-          }>
+          title={`${battery.charging ? "Charging" : "Battery"} ${battery.level}%`}>
           <div
-            className={`footer__item ${!online ? "footer__item--error" : ""}`}>
-            {online ? <WifiIcon /> : <WifiOffIcon />}
+            className="appbar__status-item"
+            style={{
+              color: getBatteryColor(battery.level, battery.charging),
+            }}>
+            {getBatteryIcon(battery.level, battery.charging)}
           </div>
         </Tooltip>
+      )}
 
-        {/* Battery */}
-        {battery && (
-          <Tooltip
-            title={`${battery.charging ? "Charging" : "Battery"} ${battery.level}%`}>
-            <div
-              className="footer__item"
-              style={{
-                color: getBatteryColor(battery.level, battery.charging),
-              }}>
-              {getBatteryIcon(battery.level, battery.charging)}
-            </div>
-          </Tooltip>
-        )}
-
-        {/* Datetime */}
-        <div className="footer__datetime">
-          <span className="footer__date">{formatDate(time)}</span>
-          <span className="footer__time">{formatTime(time)}</span>
-        </div>
+      <div className="appbar__datetime">
+        <span className="appbar__date">{formatDate(time)}</span>
+        <span className="appbar__time">{formatTime(time)}</span>
       </div>
-    </footer>
+    </>
   );
 };
 
-export default Footer;
+export default SystemStatus;

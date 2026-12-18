@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
-import MoveDownIcon from "@mui/icons-material/MoveDown";
+import MenuIcon from "@mui/icons-material/Menu";
 import NotificationsIcon from "@mui/icons-material/Notifications";
-import MoveUpIcon from "@mui/icons-material/MoveUp";
+import KeyboardDoubleArrowLeftIcon from "@mui/icons-material/KeyboardDoubleArrowLeft";
 import Breadcrumbs from "../breadcrumbs/BreadCrumbs.jsx";
+import SystemStatus from "./SystemStatus";
 import "./Appbar.scss";
 
 const Appbar = ({
@@ -34,11 +35,8 @@ const Appbar = ({
     }
   };
 
-  const toggleIcon = open ? (
-    <MoveUpIcon sx={{ transform: "rotate(-90deg)" }} />
-  ) : (
-    <MoveDownIcon sx={{ transform: "rotate(-90deg)" }} />
-  );
+  // Same as Aurora Store and Feedmill: a hamburger opens the sidebar.
+  const toggleIcon = open ? <KeyboardDoubleArrowLeftIcon /> : <MenuIcon />;
 
   return (
     <header className="appbar">
@@ -58,6 +56,7 @@ const Appbar = ({
       <div className="appbar__spacer" />
 
       <div className="appbar__right">
+        <SystemStatus />
         <Tooltip title="Click notification icon to check Notifications!">
           <IconButton size="small" className="appbar__notif">
             <NotificationsIcon />
