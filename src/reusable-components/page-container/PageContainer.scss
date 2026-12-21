@@ -108,13 +108,16 @@
       gap: 6px;
     }
 
-    // For pages with two title buttons: on small screens the actions move to
-    // a second line instead of being cut off
+    // For pages with many actions: they move to a second line when they do
+    // not fit beside the title
     .page-container--wrap-actions & {
-      @include sm {
-        flex: 1 0 100%;
-      }
+      flex: 1 1 auto;
     }
+  }
+
+  // Pushes an action to the right edge of the header
+  &__actions-end {
+    margin-left: auto;
   }
 
   &__body {

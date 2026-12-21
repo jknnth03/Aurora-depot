@@ -135,21 +135,12 @@ const Areas = () => {
         titleIcon={<MapIcon />}
         isEmpty={!isFetching && (tableData.length === 0 || is404)}
         titleAction={
-          <>
-            <UniversalButton
-              label="Add Area"
-              tooltip="Click this button to add a new area"
-              icon={<AddIcon />}
-              onClick={handleAdd}
-            />
-            {/* TODO: enable when the backend has an import API for areas */}
-            <UniversalButton
-              label="Import"
-              tooltip="Import is not available yet"
-              icon={<FileUploadOutlinedIcon />}
-              disabled
-            />
-          </>
+          <UniversalButton
+            label="Add Area"
+            tooltip="Click this button to add a new area"
+            icon={<AddIcon />}
+            onClick={handleAdd}
+          />
         }
         actions={
           <>
@@ -162,6 +153,15 @@ const Areas = () => {
               onChange={handleSearch}
               placeholder="Search areas..."
             />
+            {/* TODO: enable when the backend has an import API for areas */}
+            <div className="page-container__actions-end">
+              <UniversalButton
+                label="Import"
+                tooltip="Import is not available yet"
+                icon={<FileUploadOutlinedIcon />}
+                disabled
+              />
+            </div>
           </>
         }
         pagination={

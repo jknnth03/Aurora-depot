@@ -169,21 +169,12 @@ const Units = () => {
         titleIcon={<AccountTreeIcon />}
         isEmpty={!isFetching && (tableData.length === 0 || is404)}
         titleAction={
-          <>
-            <UniversalButton
-              label="Add Unit"
-              tooltip="Click this button to add a new unit"
-              icon={<AddIcon />}
-              onClick={handleAdd}
-            />
-            {/* TODO: enable when the backend has an import API for units */}
-            <UniversalButton
-              label="Import"
-              tooltip="Import is not available yet"
-              icon={<FileUploadOutlinedIcon />}
-              disabled
-            />
-          </>
+          <UniversalButton
+            label="Add Unit"
+            tooltip="Click this button to add a new unit"
+            icon={<AddIcon />}
+            onClick={handleAdd}
+          />
         }
         actions={
           <>
@@ -196,6 +187,15 @@ const Units = () => {
               onChange={handleSearch}
               placeholder="Search units..."
             />
+            {/* TODO: enable when the backend has an import API for units */}
+            <div className="page-container__actions-end">
+              <UniversalButton
+                label="Import"
+                tooltip="Import is not available yet"
+                icon={<FileUploadOutlinedIcon />}
+                disabled
+              />
+            </div>
           </>
         }
         pagination={
