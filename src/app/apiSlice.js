@@ -32,7 +32,6 @@ export const apiSlice = createApi({
       if (token) {
         headers.set("Authorization", `Bearer ${token}`);
       }
-      headers.set("api-key", import.meta.env.VITE_API_KEY);
       return headers;
     },
   }),
