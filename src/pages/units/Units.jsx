@@ -3,6 +3,7 @@ import useListPage from "../../hooks/useListPage";
 import useArchiveRestore from "../../hooks/useArchiveRestore";
 import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import AddIcon from "@mui/icons-material/Add";
+import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
@@ -163,16 +164,26 @@ const Units = () => {
   return (
     <>
       <PageContainer
+        className="page-container--wrap-actions"
         title="Units"
         titleIcon={<AccountTreeIcon />}
         isEmpty={!isFetching && (tableData.length === 0 || is404)}
         titleAction={
-          <UniversalButton
-            label="Add Unit"
-            tooltip="Click this button to add a new unit"
-            icon={<AddIcon />}
-            onClick={handleAdd}
-          />
+          <>
+            <UniversalButton
+              label="Add Unit"
+              tooltip="Click this button to add a new unit"
+              icon={<AddIcon />}
+              onClick={handleAdd}
+            />
+            {/* TODO: enable when the backend has an import API for units */}
+            <UniversalButton
+              label="Import"
+              tooltip="Import is not available yet"
+              icon={<FileUploadOutlinedIcon />}
+              disabled
+            />
+          </>
         }
         actions={
           <>

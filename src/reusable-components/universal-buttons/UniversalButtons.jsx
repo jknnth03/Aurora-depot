@@ -34,6 +34,11 @@ const UniversalButton = ({
       boxShadow: "none",
       border: "1px solid rgba(255, 255, 255, 0.5)",
     },
+    "&.Mui-disabled": {
+      backgroundColor: "rgba(255, 255, 255, 0.15)",
+      color: "rgba(255, 255, 255, 0.6)",
+      border: "1px solid rgba(255, 255, 255, 0.2)",
+    },
   };
 
   const modalSx = {

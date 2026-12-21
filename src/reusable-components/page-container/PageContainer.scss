@@ -107,6 +107,14 @@
     @include sm {
       gap: 6px;
     }
+
+    // For pages with two title buttons: on small screens the actions move to
+    // a second line instead of being cut off
+    .page-container--wrap-actions & {
+      @include sm {
+        flex: 1 0 100%;
+      }
+    }
   }
 
   &__body {

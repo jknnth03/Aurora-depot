@@ -2,6 +2,7 @@ import useListPage from "../../hooks/useListPage";
 import useArchiveRestore from "../../hooks/useArchiveRestore";
 import MapIcon from "@mui/icons-material/Map";
 import AddIcon from "@mui/icons-material/Add";
+import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import Chip from "@mui/material/Chip";
 import PageContainer from "../../reusable-components/page-container/PageContainer";
 import UniversalTable from "../../reusable-components/universal-table/UniversalTable";
@@ -129,16 +130,26 @@ const Areas = () => {
   return (
     <>
       <PageContainer
+        className="page-container--wrap-actions"
         title="Areas"
         titleIcon={<MapIcon />}
         isEmpty={!isFetching && (tableData.length === 0 || is404)}
         titleAction={
-          <UniversalButton
-            label="Add Area"
-            tooltip="Click this button to add a new area"
-            icon={<AddIcon />}
-            onClick={handleAdd}
-          />
+          <>
+            <UniversalButton
+              label="Add Area"
+              tooltip="Click this button to add a new area"
+              icon={<AddIcon />}
+              onClick={handleAdd}
+            />
+            {/* TODO: enable when the backend has an import API for areas */}
+            <UniversalButton
+              label="Import"
+              tooltip="Import is not available yet"
+              icon={<FileUploadOutlinedIcon />}
+              disabled
+            />
+          </>
         }
         actions={
           <>
