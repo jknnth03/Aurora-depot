@@ -147,8 +147,8 @@ const SkeletonLoader = () => (
 
 const Checkbox = ({ checked, indeterminate }) => (
   <span
-    className={`rm__ac-checkbox${checked ? " rm__ac-checkbox--checked" : ""}${
-      indeterminate ? " rm__ac-checkbox--indeterminate" : ""
+    className={`app-checkbox${checked ? " app-checkbox--checked" : ""}${
+      indeterminate ? " app-checkbox--indeterminate" : ""
     }`}
   />
 );

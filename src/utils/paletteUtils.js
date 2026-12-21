@@ -6,6 +6,9 @@ export const PALETTES = [
     light: "#fff5ec",
     dark: "#c85c00",
     rowBg: "#fff5ec",
+    // The logo keeps its own yellow and orange in the default palette.
+    logoMain: "#ffc936",
+    logoAccent: "#f37925",
   },
   {
     id: "ambatali",
@@ -97,6 +100,40 @@ export const PALETTES = [
   },
 ];
 
+// The sidebar background in dark mode, which the logo must stand out from.
+const DARK_SIDEBAR_BG = "#1c1c28";
+
+const toRgb = (hex) =>
+  [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+const toHex = (rgb) =>
+  "#" + rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+
+const luminance = (rgb) => {
+  const [r, g, b] = rgb.map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+// Mixes the color with white, step by step, until it is easy to see on the
+// dark sidebar. Colors that are already light enough stay as they are.
+const lightenForDark = (hex, minContrast) => {
+  const bg = toRgb(DARK_SIDEBAR_BG);
+  const rgb = toRgb(hex);
+  for (let amount = 0; amount <= 1; amount += 0.05) {
+    const mixed = rgb.map((v) => v + (255 - v) * amount);
+    if (contrast(mixed, bg) >= minContrast) return toHex(mixed);
+  }
+  return "#ffffff";
+};
+
 export const applyPalette = (paletteId) => {
   const palette = PALETTES.find((p) => p.id === paletteId);
   if (!palette) return;
@@ -109,6 +146,29 @@ export const applyPalette = (paletteId) => {
   );
   root.style.setProperty("--palette-row-bg", palette.rowBg);
   root.style.setProperty("--bg-left", palette.primary);
+  // The sidebar logo: the big "A" in the main color, the inner shape darker.
+  root.style.setProperty("--logo-main", palette.logoMain ?? palette.primary);
+  root.style.setProperty(
+    "--logo-accent",
+    palette.logoAccent ?? palette.dark ?? palette.primary,
+  );
+  // In dark mode the logo is lightened when the palette is too dark to see.
+  const logoMain = palette.logoMain ?? palette.primary;
+  const logoAccent = palette.logoAccent ?? palette.dark ?? palette.primary;
+  root.style.setProperty("--logo-main-on-dark", lightenForDark(logoMain, 4.5));
+  root.style.setProperty(
+    "--logo-accent-on-dark",
+    lightenForDark(logoAccent, 3),
+  );
+  // The palette colors made light enough for drawings on a dark background.
+  root.style.setProperty(
+    "--palette-primary-on-dark",
+    lightenForDark(palette.primary, 4),
+  );
+  root.style.setProperty(
+    "--palette-primary-dark-on-dark",
+    lightenForDark(palette.dark ?? palette.primary, 2.5),
+  );
   localStorage.setItem("selectedPalette", paletteId);
   window.dispatchEvent(new CustomEvent("paletteChanged"));
 };

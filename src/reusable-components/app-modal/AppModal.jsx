@@ -21,6 +21,8 @@ const AppModal = ({
   contentClassName = "",
   // Optional buttons shown before the close button (e.g. an Edit button)
   headerActions = null,
+  // Set when closing should not put the focus back on the opening button
+  disableRestoreFocus = false,
   children,
 }) => (
   <Dialog
@@ -30,6 +32,7 @@ const AppModal = ({
       if (reason === "backdropClick" || reason === "escapeKeyDown") return;
       onClose();
     }}
+    disableRestoreFocus={disableRestoreFocus}
     maxWidth={maxWidth}
     fullWidth
     slotProps={{

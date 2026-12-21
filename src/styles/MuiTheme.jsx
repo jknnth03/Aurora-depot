@@ -3,6 +3,7 @@ import {
   ThemeProvider as MuiThemeProvider,
 } from "@mui/material/styles";
 import CssBaseline from "@mui/material/CssBaseline";
+import "./checkbox.scss";
 
 // MUI's default icon sizes, scaled by the user's Icon Size setting
 // (--icon-scale, see utils/displaySize.js). An sx fontSize still wins.
@@ -18,6 +19,15 @@ const theme = createTheme({
             ? { fontSize: `calc(${rem}rem * var(--icon-scale, 1))` }
             : {};
         },
+      },
+    },
+    MuiCheckbox: {
+      defaultProps: {
+        icon: <span className="app-checkbox" />,
+        checkedIcon: <span className="app-checkbox app-checkbox--checked" />,
+        indeterminateIcon: (
+          <span className="app-checkbox app-checkbox--indeterminate" />
+        ),
       },
     },
     MuiTooltip: {

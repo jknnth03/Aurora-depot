@@ -1,0 +1,57 @@
+@use "colors" as *;
+
+// The one look of every checkbox, same as Aurora Store: a palette-colored box
+// with a white mark. MuiTheme.jsx draws it in every MUI Checkbox.
+.app-checkbox {
+  position: relative;
+  display: inline-block;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid $text-muted;
+  border-radius: 4px;
+  background: transparent;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+
+  &--checked,
+  &--indeterminate {
+    background: $primary-main;
+    border-color: $primary-main;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+    }
+  }
+
+  &--checked::after {
+    top: 45%;
+    width: 4px;
+    height: 8px;
+    box-sizing: content-box;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  &--indeterminate::after {
+    top: 50%;
+    width: 8px;
+    height: 2px;
+    background: #fff;
+    transform: translate(-50%, -50%);
+  }
+
+  .Mui-disabled > & {
+    opacity: 0.5;
+  }
+
+  .Mui-focusVisible > & {
+    outline: 2px solid $primary-main;
+    outline-offset: 2px;
+  }
+}

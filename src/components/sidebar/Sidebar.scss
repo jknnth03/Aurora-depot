@@ -90,6 +90,18 @@
     object-fit: contain;
     flex-shrink: 0;
     cursor: pointer;
+    outline: none;
+
+    // Soft glow for keyboard users, instead of the browser's black border.
+    &:focus-visible {
+      filter: drop-shadow(0 0 4px $primary-main);
+    }
+
+    // Lighter logo colors in dark mode, so dark palettes stay visible.
+    [data-theme="dark"] & {
+      --logo-main: var(--logo-main-on-dark);
+      --logo-accent: var(--logo-accent-on-dark);
+    }
 
     &:hover {
       animation: icon-jump 2s ease infinite;

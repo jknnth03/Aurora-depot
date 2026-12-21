@@ -4,6 +4,7 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import IconButton from "@mui/material/IconButton";
 import PageContainer from "../../reusable-components/page-container/PageContainer";
 import UniversalTable from "../../reusable-components/universal-table/UniversalTable";
+import NoRecordsFound from "../../reusable-components/no-datafound/NoRecordsFound";
 import TablePagination from "../../reusable-components/table-pagination/TablePagination";
 import {
   getChipBg,
@@ -189,6 +190,9 @@ const QADashboard = () => {
           sortOrder={sortOrder}
           onSort={handleSort}
           onRowClick={handleRowClick}
+          emptyState={
+            <NoRecordsFound message="There are no checklists for this month." />
+          }
         />
       </PageContainer>
 

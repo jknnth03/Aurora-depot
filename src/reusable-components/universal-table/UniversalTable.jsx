@@ -15,6 +15,8 @@ const UniversalTable = ({
   sortBy,
   sortOrder,
   onRowClick,
+  // Shown instead of the default 404 animation when there are no rows.
+  emptyState,
 }) => {
   const safeData = Array.isArray(data) ? data : [];
 
@@ -73,7 +75,7 @@ const UniversalTable = ({
   return (
     <div className="ut">
       {isEmpty ? (
-        <NoDataFound />
+        (emptyState ?? <NoDataFound />)
       ) : (
         <div className="ut__wrap">
           <table className="ut__table">

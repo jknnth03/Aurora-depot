@@ -10,9 +10,9 @@
   padding: 0;
 
   &__animation {
-    // The animation is 3:2
-    width: clamp(300px, 55vw, 720px);
-    max-width: 100%;
+    // The animation is 3:2. It grows with the Icon Size setting, but never
+    // past the space it is in.
+    width: min(calc(clamp(300px, 55vw, 720px) * var(--icon-scale, 1)), 100%);
     aspect-ratio: 3 / 2;
   }
 }

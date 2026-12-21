@@ -1,0 +1,110 @@
+{
+  "about": "Aurora Depot is a web system for the depot's quality checklists. Each unit has areas, and each area can have checklists that are answered every week in the QA Dashboard. Questions are scored under Sanitation, Structural and Equipment. The Dashboard sums up the results, and the results can be exported to Excel. The pages a user sees depend on the permissions of their role.",
+  "faqs": [
+    {
+      "q": "What can I do in Aurora Depot?",
+      "a": "You can answer the weekly checklists in the QA Dashboard, follow the results on the Dashboard, and export them to Excel. Admins also manage users, roles and permissions, and the Masterlist: units, areas, checklist types, checklists, area checklists, score grading, grace period and guidelines. You only see the pages your role has permission for.",
+      "tags": ["overview", "modules", "pages", "menu"]
+    },
+    {
+      "q": "What is on the Dashboard?",
+      "a": "The Dashboard sums up the area checklists of a month: the number of weeks, how many are completed, skipped or backlogged, the average score, the late weeks, charts of the weekly scores, and a summary table per week.",
+      "tags": ["dashboard", "home", "summary", "chart", "score"]
+    },
+    {
+      "q": "How do I answer a checklist?",
+      "a": "1. Open QA Dashboard and pick the month with the arrows.\n2. Click the area checklist.\n3. On the week you want, click the three dots, then Answer.\n4. Score each item, and add remarks and photos where needed.\n5. Fill in Good Points, then submit.",
+      "tags": ["answer", "start", "submit", "week", "qa dashboard", "sagot"]
+    },
+    {
+      "q": "Why can't I answer a week?",
+      "a": "Weeks are answered in order. A week opens for answering only when the week before it has been answered, saved as draft or skipped. Do the earlier week first.",
+      "tags": ["locked", "week", "no action", "order"]
+    },
+    {
+      "q": "When are remarks and photos required?",
+      "a": "An item with the highest score needs no remarks or photo. Any lower score needs remarks and at least one photo. Good Points is always required.",
+      "tags": ["remarks", "photo", "attachment", "required", "picture"]
+    },
+    {
+      "q": "Can I stop and continue a checklist later?",
+      "a": "Yes. Save it as draft. The week then shows as a draft: click the three dots on that week, then Continue. If you close the checklist without saving, your new answers and photos are removed.",
+      "tags": ["draft", "save", "continue", "unsaved"]
+    },
+    {
+      "q": "How do I skip a week?",
+      "a": "In the QA Dashboard, click the area checklist, click the three dots on the week, then Skip. Enter the reason, which is required. A skipped week can't be undone.",
+      "tags": ["skip", "reason", "week"]
+    },
+    {
+      "q": "What does For Signature mean?",
+      "a": "The week has been answered but not signed yet. Click the three dots on the week, then Show Checklist, and choose Add Signature. If the person won't sign, choose Refuse to Sign.",
+      "tags": ["signature", "sign", "refuse", "pirma"]
+    },
+    {
+      "q": "How do I see the score of a week?",
+      "a": "In the QA Dashboard, click the area checklist, click the three dots on an answered week, then View Score Breakdown. Show Checklist opens the answers themselves.",
+      "tags": ["score", "breakdown", "result", "view"]
+    },
+    {
+      "q": "What do Pending, On Going and Completed mean?",
+      "a": "They describe the month of an area checklist. Pending: no week has been started. On Going: some weeks are done or in draft. Completed: every week of the month is done, including skipped and backlogged weeks.",
+      "tags": ["status", "pending", "on going", "completed", "backlogged"]
+    },
+    {
+      "q": "How do I export to Excel?",
+      "a": "Open QA Dashboard and click Export. Performance Report covers all areas for the year shown. Score Generator covers one area checklist per section: pick the area checklist and the year. Only completed weeks are exported by the Score Generator.",
+      "tags": ["export", "excel", "report", "download", "performance", "score generator"]
+    },
+    {
+      "q": "What should an admin set up before a checklist can be answered?",
+      "a": "1. Add the units and areas, and assign the areas to their unit.\n2. Add a checklist type and choose its units.\n3. Add the checklist with its sections and questions.\n4. In Area Checklists, connect the area to the checklist.\nThe area checklist then shows in the QA Dashboard. All of these are in the Masterlist.",
+      "tags": ["setup", "admin", "masterlist", "new checklist", "units", "areas"]
+    },
+    {
+      "q": "How do I add a unit or an area?",
+      "a": "Open Masterlist, then Units or Areas, and click Add Unit or Add Area. The code and name are required. The Import button is not available yet.",
+      "tags": ["add", "unit", "area", "import"]
+    },
+    {
+      "q": "How do the percentages in a checklist work?",
+      "a": "Each section has a percentage for Sanitation, Structural and Equipment, based on what its questions are tagged with. For each category, the percentages of all sections must add up to 100%.",
+      "tags": ["percentage", "section", "question", "sanitation", "structural", "equipment", "100"]
+    },
+    {
+      "q": "How do I change the Score Grading?",
+      "a": "Open Masterlist, then Score Grading, to see or edit the scores and their percentages. Each percentage must stay between the layers beside it. Adding a new layer is not available; ask your system administrator.",
+      "tags": ["score grading", "layer", "percentage"]
+    },
+    {
+      "q": "What is the Grace Period Setting?",
+      "a": "It holds the number of grace days for late checklists. Only one setting is active at a time: activating another one deactivates the current one.",
+      "tags": ["grace", "late", "days"]
+    },
+    {
+      "q": "What are Guidelines?",
+      "a": "Files that help people answer a checklist. In Masterlist, then Guidelines, an admin adds a file and chooses whether it applies to all checklists or only to some. The person answering can open them from the checklist.",
+      "tags": ["guidelines", "file", "reference"]
+    },
+    {
+      "q": "I archived something. Can I get it back?",
+      "a": "Yes. Open the same page, click Archived, find the record and restore it.",
+      "tags": ["archive", "restore", "inactive", "deleted"]
+    },
+    {
+      "q": "Why can't I see a page?",
+      "a": "Your role doesn't have permission for it. Ask your admin to add the permission to your role, then log out and log in again.",
+      "tags": ["access", "permission", "role", "missing", "menu"]
+    },
+    {
+      "q": "I forgot my password. What should I do?",
+      "a": "Ask your admin to reset it. Admins can do this in User Management, under Users, or under One User for One RDF accounts.",
+      "tags": ["password", "reset", "forgot", "login"]
+    },
+    {
+      "q": "How do I change the colors, dark mode or text size?",
+      "a": "Click your name or initials at the bottom of the sidebar. There you can turn on Dark Mode and open Palette Picker, Text Colors, Chip Colors, and Text & Icon Size. These settings are saved only in the browser you are using.",
+      "tags": ["dark mode", "palette", "color", "theme", "text size", "icon size"]
+    }
+  ]
+}

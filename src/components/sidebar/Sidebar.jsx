@@ -8,8 +8,9 @@ import CloseIcon from "@mui/icons-material/Close";
 import { MODULES } from "../../config/Modules.jsx";
 import { selectCurrentUser } from "../../app/authSlice";
 import { extractUserPermissions, hasPermission } from "../../utils/permissions";
-import AuroraIcon from "../../assets/aurora.svg";
+import AuroraLogo from "./AuroraLogo";
 import AccountMenu from "../accountmenu/AccountMenu.jsx";
+import AuroraHelperDialog from "../aurora-helper/AuroraHelperDialog.jsx";
 import "./Sidebar.scss";
 
 const getStoredUser = () => {
@@ -217,6 +218,7 @@ const NavItem = ({
 const SidebarInner = ({
   open,
   isMobile = false,
+  onLogoClick,
   onCloseMobile,
   onExpandSidebar,
   navItems,
@@ -228,7 +230,19 @@ const SidebarInner = ({
     className={`sidebar ${open || isMobile ? "sidebar--open" : "sidebar--closed"}`}>
     <div className="sidebar__brand">
       <Tooltip title="Aurora Depot" placement="right">
-        <img src={AuroraIcon} alt="Aurora" className="sidebar__logo-icon" />
+        <AuroraLogo
+          className="sidebar__logo-icon"
+          role="button"
+          tabIndex={0}
+          aria-label="Open Aurora Helper"
+          onClick={onLogoClick}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onLogoClick();
+            }
+          }}
+        />
       </Tooltip>
       {(open || isMobile) && (
         <span className="sidebar__brand-name">Aurora Depot</span>
@@ -275,6 +289,14 @@ const Sidebar = ({
   const reduxUser = useSelector(selectCurrentUser);
   const rawUser = getEffectiveUser(reduxUser);
   const sidebarRef = useRef(null);
+  const navigate = useNavigate();
+  const [helperOpen, setHelperOpen] = useState(false);
+  const openHelper = () => setHelperOpen(true);
+  const openPageFromHelper = (path) => {
+    setHelperOpen(false);
+    onCloseMobile();
+    navigate(path);
+  };
 
   const fullName =
     rawUser.first_name && rawUser.last_name
@@ -318,6 +340,7 @@ const Sidebar = ({
         }`}>
         <SidebarInner
           open={open}
+          onLogoClick={openHelper}
           onCloseMobile={onCloseMobile}
           onExpandSidebar={onToggleSidebar}
           navItems={navItems}
@@ -334,6 +357,7 @@ const Sidebar = ({
             <SidebarInner
               open={open}
               isMobile
+              onLogoClick={openHelper}
               onCloseMobile={onCloseMobile}
               onExpandSidebar={onToggleSidebar}
               navItems={navItems}
@@ -344,6 +368,12 @@ const Sidebar = ({
           </div>
         </>
       )}
+
+      <AuroraHelperDialog
+        open={helperOpen}
+        onClose={() => setHelperOpen(false)}
+        onOpenPage={openPageFromHelper}
+      />
     </>
   );
 };
